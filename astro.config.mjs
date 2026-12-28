@@ -6,16 +6,15 @@ import sitemap from '@astrojs/sitemap';
  * once the production URL or custom domain is confirmed.
  * Canonical tags, sitemap, and Open Graph URLs automatically activate when set.
  */
-const configuredSiteUrl = process.env.SITE_URL?.trim();
+const configuredSiteUrl =
+  process.env.SITE_URL?.trim() || 'https://gnapikacomputershopee.in';
 
 export default defineConfig({
   output: 'static',
-  site: configuredSiteUrl || undefined,
+  site: configuredSiteUrl,
   trailingSlash: 'ignore',
   compressHTML: true,
-  integrations: [
-    ...(configuredSiteUrl ? [sitemap()] : []),
-  ],
+  integrations: [sitemap()],
   build: {
     format: 'directory',
     assets: '_astro',
