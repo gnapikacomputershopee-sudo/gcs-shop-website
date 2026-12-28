@@ -1,0 +1,102 @@
+---
+import { businessConfig } from '../../config/business';
+
+interface Props {
+  inverse?: boolean;
+  compact?: boolean;
+}
+
+const { inverse = false, compact = false } = Astro.props;
+---
+
+<a
+  href="/"
+  class:list={['brand-mark', { 'brand-mark--inverse': inverse, 'brand-mark--compact': compact }]}
+  aria-label={`${businessConfig.legalName} — Home`}
+>
+  {businessConfig.logoPath ? (
+    <img src={businessConfig.logoPath} alt={businessConfig.legalName} width="36" height="36" />
+  ) : (
+    <span class="brand-mark__glyph" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="32" height="32">
+        <rect width="32" height="32" fill={inverse ? '#F5F3EE' : '#171717'} />
+        <path
+          d="M21.5 11.25h-8a3.25 3.25 0 0 0-3.25 3.25v3a3.25 3.25 0 0 0 3.25 3.25h8v-4.5h-4.75"
+          fill="none"
+          stroke={inverse ? '#171717' : '#F5F3EE'}
+          stroke-width="2.4"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+        <rect x="23" y="21.5" width="3.5" height="3.5" fill="#D74722" />
+      </svg>
+    </span>
+  )}
+  <span class="brand-mark__wordmark">
+    <span class="brand-mark__primary">GNAPIKA</span>
+    <span class="brand-mark__secondary">COMPUTER SHOPEE</span>
+  </span>
+</a>
+
+<style>
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    flex-shrink: 0;
+  }
+
+  .brand-mark--inverse {
+    color: var(--color-ink-on-dark);
+  }
+
+  .brand-mark__glyph {
+    display: block;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark--compact .brand-mark__glyph {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-mark__glyph svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .brand-mark__wordmark {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    gap: 0.18rem;
+  }
+
+  .brand-mark__primary {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: inherit;
+  }
+
+  .brand-mark--compact .brand-mark__primary {
+    font-size: 0.96rem;
+  }
+
+  .brand-mark__secondary {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+  }
+
+  .brand-mark--inverse .brand-mark__secondary {
+    color: var(--color-ink-on-dark-muted);
+  }
+</style>

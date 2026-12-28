@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import { businessConfig, formatLocationLine } from '../../config/business';
+import { mediaAssets } from '../../data/media';
+import { buildMailtoHref, buildTelHref, enquiryMessages, getGoogleMapsLink } from '../../utils/contact';
+import EnquiryAction from '../common/EnquiryAction.astro';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const eveningPhoto = mediaAssets['store-entrance'];
+const dayPhoto = mediaAssets['store-exterior'];
+const mapsLink = getGoogleMapsLink();
+const mailtoHref = buildMailtoHref('Store enquiry — Gnapika Computer Shopee');
+---
+
+<section class:list={['visit-band', compact ? 'section-compact' : 'section', 'surface-alt', 'rule-top']}>
+  <div class="container visit-band__grid">
+    <div class="visit-band__media" data-reveal="left">
+      <div class="visit-stack">
+        <div class="media-frame media-frame--zoom visit-band__frame">
+          <Image
+            src={eveningPhoto.src}
+            alt={eveningPhoto.alt}
+            widths={[640, 960, 1200]}
+            sizes="(max-width: 900px) 100vw, 52vw"
+            loading="lazy"
+            decoding="async"
+            style={`object-position: ${eveningPhoto.objectPosition ?? '50% 48%'};`}
+          />
+        </div>
+        <div class="visit-stack__inset" data-parallax data-parallax-speed="24">
+          <div class="media-frame visit-stack__inset-frame">
+            <Image
+              src={dayPhoto.src}
+              alt={dayPhoto.alt}
+              widths={[320, 520]}
+              sizes="(max-width: 767px) 44vw, 210px"
+              loading="lazy"
+              decoding="async"
+              style={`object-position: ${dayPhoto.objectPosition ?? '50% 42%'};`}
+            />
+          </div>
+          <span class="tech-index visit-stack__label">Daytime sign</span>
+        </div>
+      </div>
+      <div class="media-caption visit-band__caption">
+        <span>Storefront · {businessConfig.address.locality}</span>
+        <span>Easy street-level entry</span>
+      </div>
+    </div>
+
+    <div class="visit-band__content" data-reveal="right" style="--reveal-delay: 110ms;">
+      <span class="eyebrow">Visit the store</span>
+      <h2 class="section-title">Step right in. See it on the desk.</h2>
+      <p class="body-copy">
+        Whether you want to compare laptops side by side, check an upgrade path, or hand over a
+        device for diagnosis, visit our Vijayawada counter directly and speak with the people doing
+        the work.
+      </p>
+
+      <dl class="visit-details rule-top">
+        <div class="visit-details__row">
+          <dt class="tech-index">Location</dt>
+          <dd>{formatLocationLine()}</dd>
+        </div>
+
+        {businessConfig.contact.phones.length > 0 && (
+          <div class="visit-details__row">
+            <dt class="tech-index">Phone</dt>
+            <dd class="visit-details__phones">
+              {businessConfig.contact.phones.map((phone) => (
+                <a href={buildTelHref(phone.number)} class="visit-details__link tabular">
+                  {phone.display}
+                </a>
+              ))}
+            </dd>
+          </div>
+        )}
+
+        {mailtoHref && (
+          <div class="visit-details__row">
+            <dt class="tech-index">Email</dt>
+            <dd>
+              <a href={mailtoHref} class="visit-details__link">
+                {businessConfig.contact.email}
+              </a>
+            </dd>
+          </div>
+        )}
+
+        {businessConfig.hours.length > 0 && (
+          <div class="visit-details__row">
+            <dt class="tech-index">Hours</dt>
+            <dd class="visit-details__hours">
+              {businessConfig.hours.map((entry) => (
+                <span class="tabular">
+                  {entry.days}: {entry.closed ? 'Closed' : `${entry.opens} – ${entry.closes}`}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div class="action-row">
+        <EnquiryAction
+          label="Message before visiting"
+          message={enquiryMessages.storeVisit}
+          variant="primary"
+        />
+        {mapsLink ? (
+          <a
+            href={mapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            Get directions
+          </a>
+        ) : (
+          <a href="/contact" class="btn btn-secondary">
+            Store details
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit-band__grid {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .visit-band__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2.5rem, 4.5vw, 5.25rem);
+    }
+  }
+
+  .visit-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .visit-band__frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .visit-stack__inset {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    background-color: var(--color-surface-white);
+    padding: 6px;
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-plate);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .visit-stack__inset-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .visit-stack__label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .visit-stack {
+      display: block;
+      padding-bottom: clamp(1.75rem, 3vw, 2.75rem);
+    }
+
+    .visit-stack__inset {
+      position: absolute;
+      right: clamp(0.75rem, 2vw, 1.5rem);
+      bottom: 0;
+      display: block;
+      width: clamp(150px, 34%, 215px);
+      padding: 5px 5px 8px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .visit-stack__label {
+      margin-top: 6px;
+      font-size: 0.65rem;
+    }
+  }
+
+  .visit-band__caption {
+    margin-top: var(--space-2);
+  }
+
+  .visit-band__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    align-items: flex-start;
+  }
+
+  .visit-details {
+    width: 100%;
+    margin-block: var(--space-2);
+  }
+
+  .visit-details__row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .visit-details__phones,
+  .visit-details__hours {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .visit-details__link {
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .visit-details__link:hover {
+    color: var(--color-accent-text);
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+import { buildTelHref, buildWhatsAppHref } from '../../utils/contact';
+
+/**
+ * Reusable Phase 1 Enquiry Action Component
+ *
+ * Future Gnapika Desk Integration Extension Point:
+ * When online booking is introduced in Phase 2, this component can accept an optional
+ * `bookingMode` flag or switch `data-service-id` / `data-product-id` actions to route
+ * directly to `/book-service?service=<id>` without modifying page layouts.
+ */
+interface Props {
+  label?: string;
+  message: string;
+  variant?: 'primary' | 'secondary' | 'accent' | 'text';
+  channel?: 'whatsapp' | 'call' | 'contact-page';
+  phoneNumber?: string;
+  serviceId?: string;
+  productCategoryId?: string;
+  class?: string;
+}
+
+const {
+  label = 'Enquire on WhatsApp',
+  message,
+  variant = 'primary',
+  channel = 'whatsapp',
+  phoneNumber,
+  serviceId,
+  productCategoryId,
+  class: className = '',
+} = Astro.props;
+
+const whatsappHref = buildWhatsAppHref(message, phoneNumber);
+const telHref = buildTelHref(phoneNumber);
+
+let href: string = '/contact';
+let isExternal = false;
+
+if (channel === 'whatsapp' && whatsappHref) {
+  href = whatsappHref;
+  isExternal = true;
+} else if (channel === 'call' && telHref) {
+  href = telHref;
+} else if (whatsappHref && channel !== 'contact-page') {
+  href = whatsappHref;
+  isExternal = true;
+} else if (telHref && channel !== 'contact-page') {
+  href = telHref;
+}
+
+const classes =
+  variant === 'text' ? `text-action ${className}` : `btn btn-${variant} ${className}`;
+---
+
+<a
+  href={href}
+  class={classes.trim()}
+  data-action-channel={isExternal ? 'whatsapp' : channel}
+  data-service-id={serviceId}
+  data-product-category-id={productCategoryId}
+  {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+>
+  <span>{label}</span>
+  {variant === 'text' && <span class="arrow" aria-hidden="true">→</span>}
+</a>

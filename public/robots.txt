@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Configure Sitemap line after setting your final production SITE_URL in hosting.
+# Sitemap: https://your-production-domain/sitemap-index.xml

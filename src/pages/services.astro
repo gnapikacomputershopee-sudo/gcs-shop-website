@@ -1,0 +1,318 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryAction from '../components/common/EnquiryAction.astro';
+import VisitStoreBand from '../components/sections/VisitStoreBand.astro';
+import { activeServices, serviceGroups } from '../data/services';
+import { mediaAssets } from '../data/media';
+import { buildTelHref, enquiryMessages } from '../utils/contact';
+
+const callHref = buildTelHref();
+---
+
+<BaseLayout
+  title="Services"
+  description="Laptop repair, desktop repair, SSD and RAM upgrades, routine computer servicing, data recovery, custom PC assembly, printer servicing, and CCTV solutions in Vijayawada."
+  path="/services"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+  ]}
+>
+  <!-- Page Header -->
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">Services</span>
+        <h1 class="page-title services-title animate-rise animate-rise-delay-1">
+          Repair, upgrade, and support services.
+        </h1>
+      </div>
+      <div class="services-header-aside animate-rise animate-rise-delay-2">
+        <p class="lead-copy">
+          Direct counter-based servicing for home users, students, and local businesses in
+          Vijayawada. Contact us first to confirm turnaround or parts availability.
+        </p>
+        <p class="tech-index">
+          Enquiries are handled directly by phone, WhatsApp, or store visit.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anchor Index Strip -->
+  <nav class="services-jump surface-alt rule-bottom" aria-label="Jump to service category">
+    <div class="container services-jump__inner">
+      {serviceGroups.map((group) => (
+        <a href={`#group-${group.id}`} class="services-jump__link">
+          {group.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+
+  <!-- Grouped Editorial Service Spreads -->
+  <div class="services-content surface-canvas">
+    {serviceGroups.map((group) => {
+      const items = activeServices.filter((s) => s.group === group.id);
+      if (items.length === 0) return null;
+
+      return (
+        <section id={`group-${group.id}`} class="service-group section-compact rule-bottom">
+          <div class="container">
+            <div class="service-group__head" data-reveal>
+              <h2 class="section-title">{group.label}</h2>
+              <p class="body-copy">{group.description}</p>
+            </div>
+
+            <div class="service-group__list">
+              {items.map((service, idx) => {
+                const media = mediaAssets[service.imageKey];
+                const isReversed = idx % 2 === 1;
+
+                return (
+                  <article
+                    id={service.slug}
+                    class:list={['service-entry', 'rule-top', { 'service-entry--reversed': isReversed }]}
+                    data-service-id={service.id}
+                    data-reveal
+                  >
+                    <div class="service-entry__media">
+                      <div class="media-frame service-entry__frame">
+                        <Image
+                          src={media.src}
+                          alt={media.alt}
+                          widths={[540, 820, 1100]}
+                          sizes="(max-width: 900px) 100vw, 44vw"
+                          loading="lazy"
+                          decoding="async"
+                          style={`object-position: ${media.objectPosition ?? '50% 50%'};`}
+                        />
+                      </div>
+                    </div>
+
+                    <div class="service-entry__body">
+                      <div class="service-entry__meta">
+                        <span class="tech-index accent-mark">{service.code}</span>
+                        <span class="tech-index">
+                          {service.availability === 'available'
+                            ? 'Available in store'
+                            : 'Confirm availability'}
+                        </span>
+                      </div>
+
+                      <h3 class="subsection-title service-entry__name">{service.name}</h3>
+                      <p class="body-copy">{service.detailedDescription}</p>
+
+                      {service.commonIssues.length > 0 && (
+                        <div class="service-entry__issues">
+                          <h4 class="tech-index">Common issues addressed</h4>
+                          <ul class="issue-list">
+                            {service.commonIssues.map((issue) => (
+                              <li>{issue}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div class="action-row service-entry__actions">
+                        <EnquiryAction
+                          label="Enquire on WhatsApp"
+                          message={service.whatsappMessage}
+                          variant="primary"
+                          serviceId={service.id}
+                        />
+                        {callHref && (
+                          <EnquiryAction
+                            label="Call store"
+                            message={enquiryMessages.serviceGeneral}
+                            channel="call"
+                            variant="secondary"
+                            serviceId={service.id}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <!-- Honest Phase 1 Note -->
+  <section class="section-compact surface-white rule-bottom">
+    <div class="container services-note" data-reveal>
+      <div>
+        <span class="tech-index">Note</span>
+        <h2 class="subsection-title services-note__title">Walk-in inspection &amp; confirmation</h2>
+      </div>
+      <p class="body-copy">
+        Service availability, replacement part sourcing, and turnaround times depend on the exact
+        device model and fault inspected at the counter. Send a brief description via WhatsApp or
+        call before bringing desktop towers or printers to the store.
+      </p>
+    </div>
+  </section>
+
+  <VisitStoreBand compact />
+</BaseLayout>
+
+<style>
+  .services-title {
+    margin-top: var(--space-4);
+  }
+
+  .services-header-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .services-jump {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 40;
+    overflow-x: auto;
+  }
+
+  .services-jump__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: 52px;
+    white-space: nowrap;
+  }
+
+  .services-jump__link {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-ink-secondary);
+    padding-block: 0.45rem;
+    border-bottom: 1.5px solid transparent;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .services-jump__link:hover {
+    color: var(--color-accent-text);
+    border-bottom-color: var(--color-accent);
+  }
+
+  .service-group__head {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+    max-width: 720px;
+  }
+
+  .service-entry {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 920px) {
+    .service-entry {
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: clamp(2.5rem, 4vw, 4.5rem);
+    }
+
+    .service-entry--reversed .service-entry__media {
+      order: 2;
+    }
+
+    .service-entry--reversed .service-entry__body {
+      order: 1;
+    }
+  }
+
+  .service-entry__frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-border);
+  }
+
+  .service-entry__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .service-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .service-entry__name {
+    font-size: var(--text-2xl);
+  }
+
+  .service-entry__issues {
+    width: 100%;
+    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .issue-list {
+    display: grid;
+    gap: 0.45rem var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .issue-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .issue-list li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .issue-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 1.5px;
+    background-color: var(--color-accent);
+  }
+
+  .service-entry__actions {
+    margin-top: var(--space-3);
+  }
+
+  .services-note {
+    display: grid;
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+
+  .services-note__title {
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 820px) {
+    .services-note {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+{
+  "name": "gnapika-website",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "curate:photos": "node scripts/curate-photos.mjs",
+    "validate:config": "node scripts/validate-config.mjs",
+    "test:e2e": "node tests/verify-site.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.4.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/manrope": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.1",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3"
+  },
+  "type": "module",
+  "private": true
+}

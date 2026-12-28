@@ -1,0 +1,1403 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryAction from '../components/common/EnquiryAction.astro';
+import VisitStoreBand from '../components/sections/VisitStoreBand.astro';
+import { businessConfig } from '../config/business';
+import {
+  activeProductCategories,
+  featuredProductCategories,
+  storePhotoInventory,
+} from '../data/products';
+import { featuredServices } from '../data/services';
+import { mediaAssets } from '../data/media';
+import { buildTelHref, buildWhatsAppHref, enquiryMessages } from '../utils/contact';
+
+const heroReception = mediaAssets['reception-counter'];
+const heroStorefront = mediaAssets['store-entrance'];
+const workshopWide = mediaAssets['workshop-shelves'];
+const workshopDetail = mediaAssets['hardware-boxes'];
+
+const secondaryCategories = activeProductCategories.filter((c) => !c.featured);
+
+const heroShortcuts = [
+  { label: 'Laptops', href: '/products#laptops' },
+  { label: 'Interactive panels', href: '/products#interactive-flat-panels' },
+  { label: 'Printers & ink', href: '/products#printers-ink' },
+  { label: 'Desktop PCs', href: '/products#desktop-computers' },
+];
+
+const visitSteps = [
+  {
+    step: '01',
+    title: 'Compare or check stock',
+    description:
+      'Explore available hardware categories online or message us on WhatsApp to confirm the exact model before visiting.',
+  },
+  {
+    step: '02',
+    title: 'See it at the counter',
+    description:
+      'Inspect laptops, printers, accessories, and upgrade options side by side directly at our Vijayawada showroom.',
+  },
+  {
+    step: '03',
+    title: 'Take home with local support',
+    description:
+      'Every purchase is backed by the same physical counter that handles upgrades, warranty guidance, and future repairs.',
+  },
+];
+
+const servicePreviews = featuredServices.map((service, idx) => ({
+  id: service.id,
+  index: String(idx + 1).padStart(2, '0'),
+  name: service.name,
+  media: mediaAssets[service.imageKey],
+}));
+
+const waQuickVisit = buildWhatsAppHref(enquiryMessages.storeVisit);
+---
+
+<BaseLayout
+  title="Home"
+  description="Gnapika Computer Shopee in Vijayawada — shop laptops, interactive flat panels, desktop PCs, printers, original inks, GeForce RTX GPUs, SSDs, RAM, accessories, and CCTV, backed by trusted repair & service."
+  path="/"
+>
+  <!-- 1. SALES-FIRST OPENING HERO WITH INTERACTIVE 3D DUAL-PLATE STAGE -->
+  <section class="hero surface-canvas">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <span class="eyebrow animate-rise">Vijayawada · Computer Sales &amp; Service</span>
+
+        <h1 class="display-title hero__title animate-rise animate-rise-delay-1">
+          Hardware.<br />
+          Ready to <span class="accent-mark">own.</span>
+        </h1>
+
+        <p class="lead-copy hero__lead animate-rise animate-rise-delay-2">
+          Laptops, desktop PCs, printers, graphics cards, SSDs, RAM, and everyday accessories —
+          stocked cleanly and backed by hands-on servicing at our Vijayawada store.
+        </p>
+
+        <div class="action-row hero__actions animate-rise animate-rise-delay-3">
+          <a href="/products" class="btn btn-primary">Explore products</a>
+          <a href="/contact" class="btn btn-secondary">Visit our store</a>
+        </div>
+
+        <nav class="hero__shortcuts rule-top animate-rise animate-rise-delay-3" aria-label="Popular categories">
+          <span class="tech-index">Shop by category</span>
+          <ul class="hero__shortcut-list">
+            {heroShortcuts.map((item) => (
+              <li>
+                <a href={item.href} class="hero__shortcut-link">
+                  <span>{item.label}</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {businessConfig.contact.phones.length > 0 && (
+          <div class="hero__direct rule-top animate-rise animate-rise-delay-3">
+            <span class="tech-index">Sales desk</span>
+            <div class="hero__numbers">
+              {businessConfig.contact.phones.map((phone) => (
+                <a href={buildTelHref(phone.number)} class="hero__phone tabular">
+                  {phone.display}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="hero__visual tilt-stage">
+        <div class="hero__tilt-card" data-tilt data-tilt-max="6">
+          <figure class="hero__primary styled-plate animate-plate">
+            <div class="media-frame hero__frame tilt-glare">
+              <Image
+                src={heroReception.src}
+                alt={heroReception.alt}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 960px) 100vw, 54vw"
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+                style={`object-position: ${heroReception.objectPosition ?? '50% 45%'};`}
+              />
+            </div>
+            <span class="plate-tag">Stocked showroom</span>
+          </figure>
+          <figcaption class="media-caption hero__caption">
+            <span>FIG. 01 — Laptops, routers, inks &amp; accessories wall</span>
+            <span>{businessConfig.address.locality}, AP</span>
+          </figcaption>
+
+          <div class="hero__inset animate-rise animate-rise-delay-2" data-tilt-float>
+            <a href="/contact" class="hero__inset-link" aria-label="View storefront directions and evening entrance">
+              <div class="media-frame hero__inset-frame">
+                <Image
+                  src={heroStorefront.src}
+                  alt={heroStorefront.alt}
+                  widths={[360, 560]}
+                  sizes="(max-width: 767px) 46vw, 240px"
+                  loading="eager"
+                  decoding="async"
+                  style={`object-position: ${heroStorefront.objectPosition ?? '50% 48%'};`}
+                />
+              </div>
+              <div class="hero__inset-meta">
+                <span class="hero__inset-title">Visit the showroom</span>
+                <span class="tech-index accent-mark">Directions →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BRAND STATEMENT & CONTINUOUS MARQUEE STRIP -->
+  <section class="brand-band surface-alt rule-top rule-bottom">
+    <div class="container brand-band__top">
+      <div class="brand-band__quote-wrap" data-reveal="left">
+        <span class="tech-index">01 / Sales &amp; Support</span>
+        <p class="brand-band__quote">“{businessConfig.tagline}”</p>
+      </div>
+      <p class="body-copy brand-band__desc" data-reveal="right" style="--reveal-delay: 90ms;">
+        {businessConfig.legalName} brings computer sales and local technical backing under one roof
+        in {businessConfig.address.locality}. Compare real hardware on our shelves, ask honest
+        configuration questions, and buy with counter-side support.
+      </p>
+    </div>
+
+    <div class="marquee-shell rule-top" aria-label="Brands featured at the store">
+      <div class="marquee">
+        <ul class="marquee__track">
+          {businessConfig.verifiedBrands.map((brand) => (
+            <li class="marquee__item">
+              <span>{brand}</span>
+              <span class="marquee__dot" aria-hidden="true"></span>
+            </li>
+          ))}
+        </ul>
+        <ul class="marquee__track" aria-hidden="true">
+          {businessConfig.verifiedBrands.map((brand) => (
+            <li class="marquee__item">
+              <span>{brand}</span>
+              <span class="marquee__dot"></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED HARDWARE SALES SHOWCASE — 3D TILT STYLED PLATES -->
+  <section class="sales-showcase section surface-white rule-bottom">
+    <div class="container">
+      <div class="section-head" data-reveal="up">
+        <div>
+          <span class="eyebrow">Featured products</span>
+          <h2 class="section-title section-head__title">
+            What you can buy inside our store today.
+          </h2>
+        </div>
+        <a href="/products" class="text-action">
+          <span>Full product catalogue</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="featured-grid tilt-stage">
+        {featuredProductCategories.map((category, idx) => {
+          const media = mediaAssets[category.imageKey];
+          return (
+            <article
+              class="product-card"
+              data-reveal="tilt"
+              style={`--reveal-delay: ${idx * 85}ms;`}
+            >
+              <div class="styled-plate product-card__plate" data-tilt data-tilt-max="6">
+                <div class="media-frame product-card__frame tilt-glare">
+                  <Image
+                    src={media.src}
+                    alt={media.alt}
+                    widths={[560, 860, 1100]}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 46vw"
+                    loading="lazy"
+                    decoding="async"
+                    style={`object-position: ${media.objectPosition ?? '50% 50%'};`}
+                  />
+                </div>
+                <span class="plate-tag">{category.code} · In store</span>
+              </div>
+
+              <div class="product-card__body">
+                <div class="product-card__head">
+                  <h3 class="subsection-title">{category.name}</h3>
+                  {category.brands.length > 0 && (
+                    <span class="tech-index">{category.brands.slice(0, 4).join(' · ')}</span>
+                  )}
+                </div>
+
+                <p class="body-small">{category.description}</p>
+
+                <ul class="product-card__list">
+                  {category.examples.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+
+                <div class="product-card__foot rule-top">
+                  <EnquiryAction
+                    label="Ask price & models"
+                    message={category.whatsappMessage}
+                    variant="primary"
+                    productCategoryId={category.id}
+                  />
+                  <a href={`/products#${category.slug}`} class="text-action">
+                    <span>Details</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Remaining Categories — Balanced Editorial Sales Matrix -->
+      <div class="more-products rule-top" data-reveal="up">
+        <div class="more-products__head">
+          <span class="tech-index accent-mark">More in store &amp; on order</span>
+          <span class="body-small">Prices and exact stock confirmed directly by phone or WhatsApp.</span>
+        </div>
+
+        <div class="category-matrix">
+          {secondaryCategories.map((category, idx) => (
+            <article class="matrix-cell" data-reveal="up" style={`--reveal-delay: ${idx * 70}ms;`}>
+              <div class="matrix-cell__top">
+                <span class="tech-index accent-mark">{category.code}</span>
+                <span class="tech-index">
+                  {category.availability === 'available' ? 'In store' : 'On enquiry'}
+                </span>
+              </div>
+              <h3 class="item-title matrix-cell__title">
+                <a href={`/products#${category.slug}`}>{category.name}</a>
+              </h3>
+              <ul class="matrix-cell__items">
+                {category.examples.slice(0, 3).map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <div class="matrix-cell__foot">
+                <EnquiryAction
+                  label="Check availability"
+                  message={category.whatsappMessage}
+                  variant="text"
+                  productCategoryId={category.id}
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PHOTO-BY-PHOTO "SEEN INSIDE OUR STORE" INVENTORY WALKTHROUGH -->
+  <section class="inventory-walk section surface-canvas">
+    <div class="container">
+      <div class="section-head" data-reveal="up">
+        <div>
+          <span class="eyebrow">Seen inside our store</span>
+          <h2 class="section-title section-head__title">
+            Every product zone, photographed cleanly.
+          </h2>
+        </div>
+        <a href="/gallery" class="text-action">
+          <span>Open full gallery</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="zone-list">
+        {storePhotoInventory.map((zone, idx) => {
+          const media = mediaAssets[zone.imageKey];
+          const isReversed = idx % 2 === 1;
+          return (
+            <article
+              class:list={['zone-row', 'rule-top', { 'zone-row--reversed': isReversed }]}
+              data-reveal={isReversed ? 'right' : 'left'}
+            >
+              <div class="zone-row__media tilt-stage">
+                <div class="styled-plate zone-row__plate" data-tilt data-tilt-max="5">
+                  <div class="media-frame zone-row__frame tilt-glare">
+                    <Image
+                      src={media.src}
+                      alt={media.alt}
+                      widths={[560, 880, 1180]}
+                      sizes="(max-width: 900px) 100vw, 48vw"
+                      loading="lazy"
+                      decoding="async"
+                      style={`object-position: ${media.objectPosition ?? '50% 50%'};`}
+                    />
+                  </div>
+                  <span class="plate-tag">{zone.code}</span>
+                </div>
+              </div>
+
+              <div class="zone-row__body">
+                <span class="tech-index accent-mark">{zone.code}</span>
+                <h3 class="section-title zone-row__title">{zone.title}</h3>
+                <p class="body-copy">{zone.caption}</p>
+
+                <ul class="zone-items">
+                  {zone.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+
+                <div class="action-row zone-row__actions">
+                  <EnquiryAction
+                    label="Enquire about this zone"
+                    message={`Hello Gnapika Computer Shopee, I saw ${zone.title.toLowerCase()} on your website and would like to enquire about available items.`}
+                    variant="secondary"
+                  />
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BUY WITH CONFIDENCE — 3-STEP STORE VISIT STRIP -->
+  <section class="steps section-compact surface-alt rule-top rule-bottom">
+    <div class="container">
+      <div class="steps__head" data-reveal="up">
+        <span class="eyebrow">Why visit in person</span>
+        <h2 class="section-title">No guesswork when buying hardware.</h2>
+      </div>
+
+      <ol class="steps__grid">
+        {visitSteps.map((item, idx) => (
+          <li class="step-card rule-top" data-reveal="zoom" style={`--reveal-delay: ${idx * 100}ms;`}>
+            <span class="step-card__num tech-index accent-mark">{item.step}</span>
+            <h3 class="item-title step-card__title">{item.title}</h3>
+            <p class="body-small">{item.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. AFTER-SALES & REPAIR SERVICES (INTERACTIVE LIVE PREVIEW LEDGER) -->
+  <section class="services-home section surface-canvas">
+    <div class="container">
+      <div class="section-head" data-reveal="up">
+        <div>
+          <span class="eyebrow">Service &amp; support</span>
+          <h2 class="section-title section-head__title">
+            Backed by real repair &amp; upgrade expertise.
+          </h2>
+        </div>
+        <a href="/services" class="text-action">
+          <span>View all services</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="services-home__layout" data-service-switcher>
+        <div class="services-home__preview tilt-stage" data-reveal="clip">
+          <div class="styled-plate preview-plate" data-tilt data-tilt-max="4">
+            <div class="preview-stage tilt-glare">
+              {servicePreviews.map((item, idx) => (
+                <div
+                  class:list={['preview-slide', { 'is-active': idx === 0 }]}
+                  data-preview-slide={item.id}
+                  aria-hidden={idx === 0 ? 'false' : 'true'}
+                >
+                  <div class="media-frame preview-slide__frame">
+                    <Image
+                      src={item.media.src}
+                      alt={item.media.alt}
+                      widths={[560, 880, 1120]}
+                      sizes="(max-width: 960px) 100vw, 40vw"
+                      loading="lazy"
+                      decoding="async"
+                      style={`object-position: ${item.media.objectPosition ?? '50% 50%'};`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="preview-meta">
+            <span class="tech-index" data-preview-label>
+              SERVICE 01 / 0{featuredServices.length} — {featuredServices[0]?.name}
+            </span>
+            <span class="tech-index accent-mark">In-store counter</span>
+          </div>
+        </div>
+
+        <ol class="service-ledger rule-top">
+          {featuredServices.map((service, idx) => (
+            <li
+              class:list={['service-ledger__row', 'rule-bottom', { 'is-active': idx === 0 }]}
+              data-service-row={service.id}
+              data-service-label={`SERVICE ${String(idx + 1).padStart(2, '0')} / 0${featuredServices.length} — ${service.name}`}
+              data-reveal="right"
+              style={`--reveal-delay: ${idx * 75}ms;`}
+            >
+              <span class="tech-index service-ledger__code">{service.code}</span>
+              <div class="service-ledger__body">
+                <h3 class="item-title">
+                  <a href={`/services#${service.slug}`} class="service-ledger__title-link">
+                    {service.name}
+                  </a>
+                </h3>
+                <p class="body-small">{service.shortDescription}</p>
+              </div>
+              <div class="service-ledger__action">
+                <EnquiryAction
+                  label="Enquire"
+                  message={service.whatsappMessage}
+                  variant="text"
+                  serviceId={service.id}
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WORKSHOP DARK ANCHOR (3D DEPTH SHOWCASE) -->
+  <section class="workshop section surface-dark">
+    <div class="container">
+      <div class="workshop__header" data-reveal="left">
+        <span class="eyebrow">Hardware &amp; service bay</span>
+        <h2 class="section-title workshop__title">
+          Custom builds, towers &amp; bench care under one roof.
+        </h2>
+        <p class="workshop__lead">
+          See where desktop PCs are configured, graphics cards and SSDs are installed, printers are
+          staged, and systems are inspected before handover.
+        </p>
+      </div>
+
+      <div class="workshop__gallery tilt-stage">
+        <figure class="workshop__fig-wide" data-reveal="tilt">
+          <div class="styled-plate" data-tilt data-tilt-max="4">
+            <div class="media-frame workshop__frame-wide tilt-glare">
+              <Image
+                src={workshopWide.src}
+                alt={workshopWide.alt}
+                widths={[640, 960, 1200]}
+                sizes="(max-width: 900px) 100vw, 62vw"
+                loading="lazy"
+                decoding="async"
+                style={`object-position: ${workshopWide.objectPosition ?? '50% 52%'};`}
+              />
+            </div>
+            <span class="plate-tag">Bench bay</span>
+          </div>
+          <figcaption class="media-caption">
+            <span>FIG. 02 — Workshop bench, printers &amp; tower shelving</span>
+            <span>Service bay</span>
+          </figcaption>
+        </figure>
+
+        <figure class="workshop__fig-detail" data-reveal="right" style="--reveal-delay: 120ms;">
+          <div class="workshop__parallax-wrap" data-parallax data-parallax-speed="24">
+            <div class="styled-plate workshop__detail-plate" data-tilt data-tilt-max="5">
+              <div class="media-frame workshop__frame-detail tilt-glare">
+                <Image
+                  src={workshopDetail.src}
+                  alt={workshopDetail.alt}
+                  widths={[480, 760, 1080]}
+                  sizes="(max-width: 900px) 100vw, 34vw"
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-position: ${workshopDetail.objectPosition ?? '50% 48%'};`}
+                />
+              </div>
+              <span class="plate-tag">RTX &amp; Towers</span>
+            </div>
+          </div>
+          <figcaption class="media-caption">
+            <span>FIG. 03 — Desktop towers &amp; GPU hardware</span>
+            <span>Upgrade bench</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="workshop__actions" data-reveal="up" style="--reveal-delay: 120ms;">
+        <EnquiryAction
+          label="Enquire about PC builds"
+          message={enquiryMessages.productsGeneral}
+          variant="primary"
+        />
+        <a href="/gallery" class="btn btn-secondary">Explore store gallery</a>
+        {waQuickVisit && (
+          <a
+            href={waQuickVisit}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-action workshop__link"
+          >
+            <span>Confirm timings before visiting</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PRACTICAL PRINCIPLES -->
+  <section class="values section surface-canvas">
+    <div class="container">
+      <div class="values__intro" data-reveal="up">
+        <span class="eyebrow">How we work</span>
+        <h2 class="section-title">Practical principles, no sales jargon.</h2>
+      </div>
+
+      <ol class="values-list rule-top">
+        {businessConfig.values.map((value, idx) => (
+          <li
+            class="values-list__row rule-bottom"
+            data-reveal="up"
+            style={`--reveal-delay: ${idx * 65}ms;`}
+          >
+            <span class="tech-index accent-mark">{value.index}</span>
+            <h3 class="subsection-title values-list__title">{value.title}</h3>
+            <p class="body-copy values-list__desc">{value.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 9. VISIT THE STORE -->
+  <VisitStoreBand />
+</BaseLayout>
+
+<script>
+  const switcher = document.querySelector<HTMLElement>('[data-service-switcher]');
+  if (switcher) {
+    const rows = Array.from(switcher.querySelectorAll<HTMLElement>('[data-service-row]'));
+    const slides = Array.from(switcher.querySelectorAll<HTMLElement>('[data-preview-slide]'));
+    const labelEl = switcher.querySelector<HTMLElement>('[data-preview-label]');
+
+    const activate = (row: HTMLElement) => {
+      const targetId = row.dataset.serviceRow;
+      if (!targetId) return;
+
+      rows.forEach((r) => r.classList.toggle('is-active', r === row));
+      slides.forEach((slide) => {
+        const isCurrent = slide.dataset.previewSlide === targetId;
+        slide.classList.toggle('is-active', isCurrent);
+        slide.setAttribute('aria-hidden', String(!isCurrent));
+      });
+      if (labelEl && row.dataset.serviceLabel) {
+        labelEl.textContent = row.dataset.serviceLabel;
+      }
+    };
+
+    rows.forEach((row) => {
+      row.addEventListener('pointerenter', () => activate(row));
+      row.addEventListener('focusin', () => activate(row));
+    });
+  }
+</script>
+
+<style>
+  /* 1. Sales-First Hero */
+  .hero {
+    padding-top: clamp(2rem, 1.5rem + 1.8vw, 3.5rem);
+    padding-bottom: clamp(3rem, 2.2rem + 3vw, 5.25rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--space-10);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      gap: clamp(2.5rem, 4.2vw, 5rem);
+    }
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .hero__title {
+    margin-top: var(--space-1);
+  }
+
+  .hero__lead {
+    max-width: 44ch;
+  }
+
+  .hero__shortcuts {
+    width: 100%;
+    max-width: 460px;
+    padding-top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .hero__shortcut-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem var(--space-5);
+  }
+
+  .hero__shortcut-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink-secondary);
+    padding-block: 0.15rem;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__shortcut-link .arrow {
+    color: var(--color-accent-text);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__shortcut-link:hover {
+    color: var(--color-ink);
+  }
+
+  .hero__shortcut-link:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .hero__direct {
+    width: 100%;
+    max-width: 460px;
+    padding-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .hero__numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .hero__phone {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__phone:hover {
+    color: var(--color-accent-text);
+  }
+
+  /* 3D Dual-Plate Hero */
+  .hero__tilt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .hero__frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .hero__caption {
+    margin-top: var(--space-1);
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .hero__inset {
+    background-color: var(--color-surface-white);
+    padding: 8px;
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-plate);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .hero__inset:hover {
+    border-color: var(--color-accent);
+  }
+
+  .hero__inset-link {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .hero__inset-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .hero__inset-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding-right: 4px;
+  }
+
+  .hero__inset-title {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 640px) {
+    .hero__tilt-card {
+      display: block;
+      padding-bottom: clamp(2.5rem, 4.5vw, 4rem);
+    }
+
+    .hero__caption {
+      margin-top: var(--space-3);
+      justify-content: flex-end;
+      gap: var(--space-5);
+      padding-left: clamp(210px, 38%, 265px);
+    }
+
+    .hero__inset {
+      position: absolute;
+      left: clamp(0rem, 1vw, -1.25rem);
+      bottom: 0;
+      width: clamp(192px, 36%, 248px);
+      padding: 6px 6px 10px;
+      box-shadow: var(--shadow-float);
+      z-index: 6;
+    }
+
+    .hero__inset-link {
+      display: block;
+    }
+
+    .hero__inset-meta {
+      margin-top: 8px;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-inline: 2px;
+    }
+
+    .hero__inset-title {
+      font-size: 0.78rem;
+    }
+  }
+
+  /* 2. Brand Band & Marquee */
+  .brand-band__top {
+    padding-block: clamp(2.25rem, 2rem + 1.5vw, 3.5rem);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .brand-band__top {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-12);
+      align-items: end;
+    }
+  }
+
+  .brand-band__quote-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .brand-band__quote {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+    color: var(--color-ink);
+    max-width: 24ch;
+  }
+
+  .marquee-shell {
+    padding-block: var(--space-5);
+  }
+
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.92rem + 0.4vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-secondary);
+    white-space: nowrap;
+  }
+
+  .marquee__dot {
+    width: 5px;
+    height: 5px;
+    background-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  /* Section Headers */
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-bottom: clamp(2rem, 1.6rem + 1.8vw, 3.5rem);
+  }
+
+  .section-head__title {
+    margin-top: var(--space-4);
+    max-width: 20ch;
+  }
+
+  @media (min-width: 820px) {
+    .section-head {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+  }
+
+  /* 3. Featured Hardware Sales Showcase */
+  .featured-grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 3.75rem) var(--grid-gap);
+  }
+
+  @media (min-width: 780px) {
+    .featured-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: var(--space-5);
+  }
+
+  .product-card__frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    gap: var(--space-3);
+  }
+
+  .product-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .product-card__list {
+    display: grid;
+    gap: 0.45rem var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    margin-top: var(--space-1);
+  }
+
+  .product-card__list li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .product-card__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 6px;
+    height: 1.5px;
+    background-color: var(--color-accent);
+  }
+
+  .product-card__foot {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .more-products {
+    margin-top: clamp(3rem, 2.5rem + 2vw, 4.5rem);
+    padding-top: var(--space-8);
+  }
+
+  .more-products__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .category-matrix {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 640px) {
+    .category-matrix {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .matrix-cell:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .category-matrix {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .matrix-cell {
+      grid-column: span 2;
+    }
+
+    .matrix-cell:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+
+    .matrix-cell:last-child:nth-child(odd) {
+      grid-column: span 3;
+    }
+  }
+
+  .matrix-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: clamp(1.35rem, 1.15rem + 0.6vw, 1.85rem);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .matrix-cell:hover {
+    background-color: var(--color-canvas);
+  }
+
+  .matrix-cell__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .matrix-cell__title a {
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .matrix-cell:hover .matrix-cell__title a {
+    color: var(--color-accent-text);
+  }
+
+  .matrix-cell__items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+  }
+
+  .matrix-cell__items li {
+    position: relative;
+    padding-left: 0.85rem;
+  }
+
+  .matrix-cell__items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 5px;
+    height: 1px;
+    background-color: var(--color-border-strong);
+  }
+
+  .matrix-cell__foot {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  /* 4. Photo-by-Photo Inventory Walkthrough */
+  .zone-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zone-row {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: clamp(2.25rem, 1.8rem + 2vw, 3.75rem);
+    align-items: center;
+  }
+
+  @media (min-width: 920px) {
+    .zone-row {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(2.5rem, 4.5vw, 5rem);
+    }
+
+    .zone-row--reversed .zone-row__media {
+      order: 2;
+    }
+
+    .zone-row--reversed .zone-row__body {
+      order: 1;
+    }
+  }
+
+  .zone-row__frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .zone-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .zone-row__title {
+    font-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.25rem);
+  }
+
+  .zone-items {
+    width: 100%;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zone-items li {
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .zone-items li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .zone-row__actions {
+    margin-top: var(--space-2);
+  }
+
+  /* 5. Visit Confidence Steps */
+  .steps__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+  }
+
+  .steps__grid {
+    display: grid;
+    gap: var(--space-8) var(--grid-gap);
+  }
+
+  @media (min-width: 820px) {
+    .steps__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .step-card {
+    padding-top: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .step-card__num {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  /* 6. Interactive Services Preview Ledger */
+  .services-home__layout {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  @media (min-width: 960px) {
+    .services-home__layout {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(2.5rem, 4vw, 4.5rem);
+      align-items: start;
+    }
+
+    .services-home__preview {
+      position: sticky;
+      top: calc(var(--header-height) + 28px);
+    }
+  }
+
+  .preview-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-canvas-alt);
+    overflow: hidden;
+  }
+
+  .preview-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.035);
+    transition:
+      opacity 420ms var(--ease-out),
+      transform 560ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .preview-slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .preview-slide__frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  .preview-meta {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .service-ledger__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-6) var(--space-4) var(--space-6) var(--space-5);
+    align-items: baseline;
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+
+  .service-ledger__row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: var(--color-accent);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform var(--duration-base) var(--ease-snappy);
+  }
+
+  .service-ledger__row:hover,
+  .service-ledger__row.is-active {
+    background-color: rgba(235, 231, 222, 0.6);
+  }
+
+  .service-ledger__row.is-active::before {
+    transform: scaleY(1);
+  }
+
+  .service-ledger__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .service-ledger__title-link {
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .service-ledger__row.is-active .service-ledger__title-link,
+  .service-ledger__title-link:hover {
+    color: var(--color-accent-text);
+  }
+
+  .service-ledger__action {
+    grid-column: 2;
+    margin-top: var(--space-1);
+  }
+
+  @media (min-width: 640px) {
+    .service-ledger__row {
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+    }
+
+    .service-ledger__action {
+      grid-column: 3;
+      margin-top: 0;
+      align-self: center;
+    }
+  }
+
+  /* 7. Workshop Dark Anchor */
+  .workshop__header {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 700px;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .workshop__title {
+    color: var(--color-ink-on-dark);
+  }
+
+  .workshop__lead {
+    color: var(--color-ink-on-dark-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+  }
+
+  .workshop__gallery {
+    display: grid;
+    gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .workshop__gallery {
+      grid-template-columns: minmax(0, 1.52fr) minmax(0, 0.92fr);
+      align-items: stretch;
+    }
+  }
+
+  .workshop__frame-wide {
+    aspect-ratio: 4 / 3;
+  }
+
+  .workshop__frame-detail {
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (min-width: 900px) {
+    .workshop__parallax-wrap {
+      height: calc(100% - 28px);
+    }
+
+    .workshop__detail-plate,
+    .workshop__frame-detail {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+
+  .workshop__actions {
+    margin-top: var(--space-10);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .workshop__link {
+    margin-left: auto;
+  }
+
+  @media (max-width: 767px) {
+    .workshop__link {
+      margin-left: 0;
+    }
+  }
+
+  /* 8. Values Spec List */
+  .values__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  }
+
+  .values-list__row {
+    display: grid;
+    gap: var(--space-3) var(--space-8);
+    padding-block: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    align-items: baseline;
+    transition: padding-left var(--duration-base) var(--ease-out);
+  }
+
+  @media (min-width: 820px) {
+    .values-list__row {
+      grid-template-columns: 64px minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+
+    .values-list__row:hover {
+      padding-left: var(--space-3);
+    }
+  }
+
+  .values-list__title {
+    font-size: var(--text-xl);
+  }
+
+  .values-list__desc {
+    max-width: 56ch;
+  }
+</style>

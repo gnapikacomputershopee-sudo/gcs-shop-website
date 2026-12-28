@@ -1,0 +1,373 @@
+---
+import BrandMark from '../common/BrandMark.astro';
+import { buildTelHref, buildWhatsAppHref, enquiryMessages } from '../../utils/contact';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/products', label: 'Products' },
+  { href: '/services', label: 'Services' },
+  { href: '/gallery', label: 'Gallery' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
+
+const enquiryHref = buildWhatsAppHref(enquiryMessages.general) || buildTelHref() || '/contact';
+const isExternalEnquiry = enquiryHref.startsWith('https://wa.me/');
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <BrandMark />
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="site-nav__list">
+        {navLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={['site-nav__link', { 'is-active': isActive(link.href) }]}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a
+        href={enquiryHref}
+        class="btn btn-primary site-header__cta"
+        {...(isExternalEnquiry ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        Enquire
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-controls="mobile-navigation"
+        aria-expanded="false"
+        aria-label="Open navigation menu"
+        data-menu-toggle
+      >
+        <span class="menu-toggle__lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+        <span class="menu-toggle__label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-navigation" class="mobile-drawer" hidden data-mobile-drawer>
+    <div class="container mobile-drawer__inner">
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-drawer__list">
+          {navLinks.map((link, index) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={['mobile-drawer__link', { 'is-active': isActive(link.href) }]}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+              >
+                <span class="tech-index">0{index + 1}</span>
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="mobile-drawer__footer">
+        <a
+          href={enquiryHref}
+          class="btn btn-accent mobile-drawer__cta"
+          {...(isExternalEnquiry ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          Enquire on WhatsApp
+        </a>
+        {buildTelHref() && (
+          <a href={buildTelHref()} class="btn btn-secondary mobile-drawer__cta">
+            Call the store
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+  <div class="header-progress" aria-hidden="true" data-scroll-progress></div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const progressBar = document.querySelector<HTMLElement>('[data-scroll-progress]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+
+  if (header) {
+    let ticking = false;
+    const updateScrollUI = () => {
+      const scrollY = window.scrollY;
+      header.classList.toggle('is-scrolled', scrollY > 24);
+      if (progressBar) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      ticking = false;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(updateScrollUI);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+    updateScrollUI();
+  }
+
+  if (toggle && drawer) {
+    const labelEl = toggle.querySelector<HTMLElement>('.menu-toggle__label');
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      if (labelEl) labelEl.textContent = open ? 'Close' : 'Menu';
+      drawer.hidden = !open;
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => {
+      const currentlyOpen = toggle.getAttribute('aria-expanded') === 'true';
+      setOpen(!currentlyOpen);
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    const mq = window.matchMedia('(min-width: 960px)');
+    mq.addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-border);
+    transition:
+      box-shadow var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+
+  .site-header.is-scrolled {
+    box-shadow: var(--shadow-header);
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  .header-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: var(--header-height);
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.1rem, 1.5vw, 2rem);
+  }
+
+  .site-nav__link {
+    position: relative;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink-secondary);
+    padding-block: 0.35rem;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    color: var(--color-ink);
+  }
+
+  .site-nav__link.is-active::after,
+  .site-nav__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .site-header__cta {
+    display: none;
+    min-height: 40px;
+    padding: 0.5rem 1.15rem;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xs);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .menu-toggle__lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 16px;
+  }
+
+  .menu-toggle__lines span {
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    background-color: currentColor;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__lines span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__lines span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 99;
+    background-color: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+    overflow-y: auto;
+  }
+
+  .mobile-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding-block: var(--space-8) var(--space-10);
+    gap: var(--space-10);
+  }
+
+  .mobile-drawer__list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-ink);
+  }
+
+  .mobile-drawer__link.is-active {
+    color: var(--color-accent-text);
+  }
+
+  .mobile-drawer__footer {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .mobile-drawer__cta {
+    width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .site-nav {
+      display: block;
+    }
+
+    .site-header__cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle,
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

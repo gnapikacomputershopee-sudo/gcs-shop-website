@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryAction from '../components/common/EnquiryAction.astro';
+import VisitStoreBand from '../components/sections/VisitStoreBand.astro';
+import { activeProductCategories } from '../data/products';
+import { mediaAssets } from '../data/media';
+import { buildTelHref, enquiryMessages } from '../utils/contact';
+
+const callHref = buildTelHref();
+---
+
+<BaseLayout
+  title="Products & Solutions"
+  description="Browse computer product categories at Gnapika Computer Shopee in Vijayawada — laptops, desktops, SSDs and RAM, printers, monitors, accessories, CCTV, and networking hardware."
+  path="/products"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Products & Solutions', path: '/products' },
+  ]}
+>
+  <!-- Page Header -->
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">Products &amp; solutions</span>
+        <h1 class="page-title products-title animate-rise animate-rise-delay-1">
+          Informational hardware catalogue.
+        </h1>
+      </div>
+      <div class="products-header-aside animate-rise animate-rise-delay-2">
+        <p class="lead-copy">
+          Explore the product categories we carry and source in Vijayawada. This catalogue is for
+          reference only — contact our desk to check current models and pricing.
+        </p>
+        <p class="tech-index">No online checkout · Direct store enquiry</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Index Bar -->
+  <section class="section-compact surface-alt rule-bottom">
+    <div class="container">
+      <ul class="category-index">
+        {activeProductCategories.map((cat) => (
+          <li>
+            <a href={`#${cat.slug}`} class="category-index__link">
+              <span class="tech-index">{cat.code}</span>
+              <span>{cat.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Structured Editorial Catalogue Rows -->
+  <section class="section-compact surface-white">
+    <div class="container catalogue-rows">
+      {activeProductCategories.map((category) => {
+        const media = mediaAssets[category.imageKey];
+        return (
+          <article
+            id={category.slug}
+            class="cat-row rule-bottom"
+            data-product-category-id={category.id}
+            data-reveal="tilt"
+          >
+            <div class="cat-row__media tilt-stage">
+              <div class="styled-plate" data-tilt data-tilt-max="5">
+                <div class="media-frame cat-row__frame tilt-glare">
+                  <Image
+                    src={media.src}
+                    alt={media.alt}
+                    widths={[480, 760, 980]}
+                    sizes="(max-width: 820px) 100vw, 32vw"
+                    loading="lazy"
+                    decoding="async"
+                    style={`object-position: ${media.objectPosition ?? '50% 50%'};`}
+                  />
+                </div>
+                <span class="plate-tag">{category.code}</span>
+              </div>
+            </div>
+
+            <div class="cat-row__content">
+              <div class="cat-row__top">
+                <span class="tech-index accent-mark">{category.code}</span>
+                <span class="tech-index">
+                  {category.availability === 'available'
+                    ? 'Store category'
+                    : 'Available on enquiry'}
+                </span>
+              </div>
+
+              <h2 class="subsection-title cat-row__title">{category.name}</h2>
+              <p class="body-copy">{category.description}</p>
+
+              <ul class="cat-row__examples">
+                {category.examples.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+
+              {category.brands.length > 0 && (
+                <p class="cat-row__brands">
+                  <span class="tech-index">Brands shown in store:</span>{' '}
+                  <span>{category.brands.join(', ')}</span>
+                </p>
+              )}
+            </div>
+
+            <div class="cat-row__cta">
+              <EnquiryAction
+                label="Ask availability"
+                message={category.whatsappMessage}
+                variant="primary"
+                productCategoryId={category.id}
+              />
+              {callHref && (
+                <EnquiryAction
+                  label="Call store"
+                  message={enquiryMessages.productsGeneral}
+                  channel="call"
+                  variant="text"
+                  productCategoryId={category.id}
+                />
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Availability Notice -->
+  <section class="section-compact surface-canvas rule-top">
+    <div class="container availability-notice" data-reveal>
+      <span class="eyebrow">Before you visit</span>
+      <p class="body-copy">
+        Models, configurations, and warranty terms change frequently across laptop and component
+        brands. Share your usage requirement or preferred brand on WhatsApp so we can confirm
+        current options before you come to the store.
+      </p>
+    </div>
+  </section>
+
+  <VisitStoreBand compact />
+</BaseLayout>
+
+<style>
+  .products-title {
+    margin-top: var(--space-4);
+  }
+
+  .products-header-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .category-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .category-index__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-border);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .category-index__link:hover {
+    color: var(--color-accent-text);
+    border-bottom-color: var(--color-accent);
+  }
+
+  .catalogue-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cat-row {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .cat-row {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.35fr) auto;
+      gap: clamp(1.75rem, 3vw, 3rem);
+      align-items: center;
+    }
+  }
+
+  .cat-row__frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-border);
+  }
+
+  .cat-row__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .cat-row__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .cat-row__title {
+    font-size: var(--text-2xl);
+  }
+
+  .cat-row__examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.2rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    margin-top: var(--space-1);
+  }
+
+  .cat-row__examples li {
+    position: relative;
+    padding-left: 0.85rem;
+  }
+
+  .cat-row__examples li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 1.5px;
+    background-color: var(--color-border-strong);
+  }
+
+  .cat-row__brands {
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    padding-top: var(--space-2);
+  }
+
+  .cat-row__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 860px) {
+    .cat-row__cta {
+      align-items: flex-end;
+    }
+  }
+
+  .availability-notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 720px;
+  }
+</style>

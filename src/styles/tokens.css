@@ -1,0 +1,119 @@
+/**
+ * Design Tokens — Gnapika Computer Shopee
+ * Direction: Warm Workshop Editorial (Swiss Editorial × Industrial Hardware Bench)
+ * Palette anchored directly to the store's real signage, marble floor, and warm wood accents.
+ */
+
+:root {
+  /* Core Surfaces */
+  --color-canvas: #f5f3ee;
+  --color-canvas-alt: #ebe7de;
+  --color-surface-white: #ffffff;
+  --color-surface-dark: #171717;
+  --color-surface-dark-elevated: #222220;
+
+  /* Typography & Ink (verified WCAG 2.2 AA+ contrast pairs) */
+  --color-ink: #171717;
+  --color-ink-secondary: #434648;
+  --color-ink-muted: #595c5f;
+  --color-ink-on-dark: #f5f3ee;
+  --color-ink-on-dark-muted: #bab7b0;
+
+  /* Single Primary Accent (Vermilion) */
+  --color-accent: #d74722;
+  --color-accent-hover: #be3b19;
+  --color-accent-text: #b53717;
+  --color-accent-on-dark: #ef6e4c;
+
+  /* Structural Rules & Borders */
+  --color-border: rgba(23, 23, 23, 0.14);
+  --color-border-strong: rgba(23, 23, 23, 0.3);
+  --color-border-on-dark: rgba(245, 243, 238, 0.16);
+  --color-border-on-dark-strong: rgba(245, 243, 238, 0.34);
+
+  /* Fonts (self-hosted via @fontsource in BaseLayout) */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-3xl: clamp(1.9rem, 1.45rem + 1.8vw, 2.75rem);
+  --text-4xl: clamp(2.35rem, 1.7rem + 2.8vw, 3.85rem);
+  --text-display: clamp(2.65rem, 1.8rem + 3.8vw, 4.75rem);
+
+  /* Leading & Tracking */
+  --leading-none: 0.96;
+  --leading-tight: 1.08;
+  --leading-snug: 1.24;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.7;
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.015em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.06em;
+
+  /* Spacing Scale (8px architectural baseline with 4px half-step) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: clamp(4.5rem, 3.5rem + 4vw, 7.5rem);
+
+  /* Layout Metrics */
+  --container-max: 1360px;
+  --container-narrow: 780px;
+  --container-pad: clamp(1.125rem, 0.85rem + 1.6vw, 2.75rem);
+  --header-height: 76px;
+  --grid-gap: clamp(1.25rem, 0.9rem + 1.4vw, 2.5rem);
+
+  /* Edge Geometry (Industrial crispness, no bubbly SaaS cards) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+
+  /* Image Aspect Ratios */
+  --ratio-hero: 4 / 3;
+  --ratio-landscape: 4 / 3;
+  --ratio-wide: 16 / 10;
+  --ratio-square: 1 / 1;
+  --ratio-detail: 5 / 4;
+
+  /* Motion */
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 520ms;
+  --duration-hero: 720ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Focus Ring */
+  --focus-ring: 2px solid var(--color-accent);
+  --focus-offset: 3px;
+
+  /* Elevation (restraint-first, hairline driven) */
+  --shadow-none: none;
+  --shadow-plate: 0 1px 0 rgba(23, 23, 23, 0.08);
+  --shadow-float: 0 16px 38px -18px rgba(23, 23, 23, 0.28);
+  --shadow-header: 0 6px 24px -18px rgba(23, 23, 23, 0.24);
+}
+
+/* Reference Breakpoints (CSS media queries cannot read vars; kept for documentation):
+ * sm:  480px
+ * md:  768px
+ * lg:  1024px
+ * xl:  1280px
+ * 2xl: 1536px
+ */

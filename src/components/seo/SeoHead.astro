@@ -1,0 +1,144 @@
+---
+import { businessConfig, getPrimaryPhone } from '../../config/business';
+
+interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = businessConfig.seo.defaultDescription,
+  path = '/',
+  noindex = false,
+  breadcrumbs = [],
+  ogImage = businessConfig.seo.ogImagePath,
+} = Astro.props;
+
+const fullTitle =
+  path === '/'
+    ? `${businessConfig.legalName} — Computer Sales, Repair & Services in ${businessConfig.address.locality}`
+    : businessConfig.seo.titleTemplate.replace('%s', title);
+
+const siteUrl = businessConfig.seo.siteUrl;
+const canonicalUrl = siteUrl ? `${siteUrl}${path === '/' ? '/' : path}` : undefined;
+const ogImageUrl = siteUrl ? `${siteUrl}${ogImage}` : ogImage;
+const primaryPhone = getPrimaryPhone();
+
+// LocalBusiness JSON-LD strictly uses verified/configured fields only (no fake ratings or reviews).
+const localBusinessSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ComputerStore',
+  name: businessConfig.legalName,
+  description: businessConfig.seo.defaultDescription,
+  address: {
+    '@type': 'PostalAddress',
+    ...(businessConfig.address.streetAddress
+      ? { streetAddress: businessConfig.address.streetAddress }
+      : {}),
+    addressLocality: businessConfig.address.locality,
+    addressRegion: businessConfig.address.region,
+    ...(businessConfig.address.postalCode ? { postalCode: businessConfig.address.postalCode } : {}),
+    addressCountry: businessConfig.address.country,
+  },
+  areaServed: {
+    '@type': 'City',
+    name: businessConfig.address.locality,
+  },
+  ...(canonicalUrl ? { url: canonicalUrl } : {}),
+  ...(siteUrl ? { image: ogImageUrl } : {}),
+  ...(primaryPhone ? { telephone: primaryPhone.number } : {}),
+  ...(businessConfig.contact.email ? { email: businessConfig.contact.email } : {}),
+  ...(businessConfig.contact.googleMapsUrl
+    ? { hasMap: businessConfig.contact.googleMapsUrl }
+    : {}),
+  ...(businessConfig.contact.coordinates
+    ? {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: businessConfig.contact.coordinates.latitude,
+          longitude: businessConfig.contact.coordinates.longitude,
+        },
+      }
+    : {}),
+  ...(businessConfig.hours.length > 0
+    ? {
+        openingHoursSpecification: businessConfig.hours
+          .filter((h) => !h.closed)
+          .map((h) => ({
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: h.days,
+            opens: h.opens,
+            closes: h.closes,
+          })),
+      }
+    : {}),
+  ...(businessConfig.socialLinks.length > 0
+    ? { sameAs: businessConfig.socialLinks.map((s) => s.url) }
+    : {}),
+};
+
+const breadcrumbSchema =
+  siteUrl && breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: `${siteUrl}${item.path}`,
+        })),
+      }
+    : null;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#171717" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <meta name="robots" content="index, follow" />
+)}
+
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+{businessConfig.seo.googleSiteVerification && (
+  <meta
+    name="google-site-verification"
+    content={businessConfig.seo.googleSiteVerification}
+  />
+)}
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={businessConfig.seo.locale} />
+<meta property="og:site_name" content={businessConfig.legalName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+
+<!-- Twitter / Social Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+{breadcrumbSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+)}

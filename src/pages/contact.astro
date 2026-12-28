@@ -1,0 +1,356 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryAction from '../components/common/EnquiryAction.astro';
+import StoreMapPlate from '../components/contact/StoreMapPlate.astro';
+import { businessConfig, formatLocationLine, hasFullAddress } from '../config/business';
+import { mediaAssets } from '../data/media';
+import {
+  buildMailtoHref,
+  buildTelHref,
+  buildWhatsAppHref,
+  enquiryMessages,
+  getGoogleMapsLink,
+} from '../utils/contact';
+
+const storePhoto = mediaAssets['store-exterior'];
+const entrancePhoto = mediaAssets['store-entrance'];
+const mapsLink = getGoogleMapsLink();
+const mailtoHref = buildMailtoHref('Website enquiry — Gnapika Computer Shopee');
+const waGeneral = buildWhatsAppHref(enquiryMessages.general);
+
+const quickTopics = [
+  { label: 'General store enquiry', message: enquiryMessages.general },
+  { label: 'Laptop repair enquiry', message: enquiryMessages.laptopRepair },
+  { label: 'Desktop repair enquiry', message: enquiryMessages.desktopRepair },
+  { label: 'SSD / RAM upgrade enquiry', message: enquiryMessages.hardwareUpgrade },
+  { label: 'CCTV solution enquiry', message: enquiryMessages.cctv },
+  { label: 'Product availability check', message: enquiryMessages.productsGeneral },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact Gnapika Computer Shopee in Vijayawada by phone or WhatsApp for computer sales, laptop and desktop repairs, hardware upgrades, and CCTV enquiries."
+  path="/contact"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact' },
+  ]}
+>
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">Contact</span>
+        <h1 class="page-title contact-title animate-rise animate-rise-delay-1">Reach the store directly.</h1>
+      </div>
+      <p class="lead-copy animate-rise animate-rise-delay-2">
+        No ticket queues or contact forms — call us directly or open a pre-filled WhatsApp message
+        to speak with our counter in {businessConfig.address.locality}.
+      </p>
+    </div>
+  </section>
+
+  <!-- Primary Contact Directory -->
+  <section class="section surface-white rule-bottom">
+    <div class="container contact-grid">
+      <div class="contact-directory" data-reveal>
+        <div class="contact-block rule-top">
+          <h2 class="tech-index contact-block__label">Business</h2>
+          <p class="subsection-title">{businessConfig.legalName}</p>
+          {businessConfig.regionalName && (
+            <p class="body-small" lang="te">{businessConfig.regionalName}, విజయవాడ</p>
+          )}
+          <p class="body-copy contact-address">{formatLocationLine()}</p>
+          {!hasFullAddress() && (
+            <p class="body-small">
+              Call or message us on WhatsApp to confirm the exact storefront directions before
+              visiting.
+            </p>
+          )}
+          {mapsLink && (
+            <a
+              href={mapsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary contact-inline-btn"
+            >
+              Open in Google Maps
+            </a>
+          )}
+        </div>
+
+        {businessConfig.contact.phones.length > 0 && (
+          <div class="contact-block rule-top">
+            <h2 class="tech-index contact-block__label">Telephone</h2>
+            <ul class="phone-list">
+              {businessConfig.contact.phones.map((phone) => (
+                <li class="phone-list__item">
+                  <span class="body-small">{phone.label}</span>
+                  <a href={buildTelHref(phone.number)} class="phone-list__number tabular">
+                    {phone.display}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {mailtoHref && (
+          <div class="contact-block rule-top">
+            <h2 class="tech-index contact-block__label">Email</h2>
+            <a href={mailtoHref} class="contact-email">
+              {businessConfig.contact.email}
+            </a>
+          </div>
+        )}
+
+        {businessConfig.hours.length > 0 && (
+          <div class="contact-block rule-top">
+            <h2 class="tech-index contact-block__label">Store hours</h2>
+            <dl class="hours-list">
+              {businessConfig.hours.map((h) => (
+                <div class="hours-list__row">
+                  <dt>{h.days}</dt>
+                  <dd class="tabular">{h.closed ? 'Closed' : `${h.opens} – ${h.closes}`}</dd>
+                </div>
+              ))}
+            </dl>
+            {businessConfig.weeklyHoliday && (
+              <p class="body-small">Weekly holiday: {businessConfig.weeklyHoliday}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <!-- WhatsApp Quick-Topic Selector (Zero backend, opens wa.me directly) -->
+      <aside class="wa-panel surface-alt" data-reveal>
+        <span class="eyebrow">WhatsApp enquiries</span>
+        <h2 class="subsection-title">Start a message by topic.</h2>
+        <p class="body-small">
+          Choosing a topic opens WhatsApp with a short drafted note so you do not have to type from
+          scratch. You review and send the message manually inside WhatsApp.
+        </p>
+
+        {waGeneral ? (
+          <ul class="topic-list rule-top">
+            {quickTopics.map((topic) => (
+              <li class="rule-bottom">
+                <EnquiryAction
+                  label={topic.label}
+                  message={topic.message}
+                  variant="text"
+                  class="topic-link"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="body-small">WhatsApp enquiry link is not configured yet.</p>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <!-- Stylish Architectural Map View & Store Locator -->
+  <section class="section surface-alt rule-bottom">
+    <div class="container">
+      <div class="contact-photos-head" data-reveal="up">
+        <span class="eyebrow">Store locator</span>
+        <h2 class="section-title">Find us in {businessConfig.address.locality}.</h2>
+      </div>
+      <div data-reveal="tilt">
+        <StoreMapPlate />
+      </div>
+    </div>
+  </section>
+
+  <!-- Storefront Photos -->
+  <section class="section surface-canvas">
+    <div class="container">
+      <div class="contact-photos-head" data-reveal>
+        <span class="eyebrow">Finding the store</span>
+        <h2 class="section-title">Look for the storefront sign.</h2>
+      </div>
+
+      <div class="contact-photos-grid" data-reveal>
+        <figure>
+          <div class="media-frame contact-photo-frame">
+            <Image
+              src={storePhoto.src}
+              alt={storePhoto.alt}
+              widths={[640, 960, 1200]}
+              sizes="(max-width: 767px) 100vw, 50vw"
+              loading="lazy"
+              style={`object-position: ${storePhoto.objectPosition ?? '50% 42%'};`}
+            />
+          </div>
+          <figcaption class="media-caption">
+            <span>Main fascia &amp; glass entrance</span>
+            <span>{businessConfig.address.locality}</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <div class="media-frame contact-photo-frame">
+            <Image
+              src={entrancePhoto.src}
+              alt={entrancePhoto.alt}
+              widths={[640, 960, 1200]}
+              sizes="(max-width: 767px) 100vw, 50vw"
+              loading="lazy"
+              style={`object-position: ${entrancePhoto.objectPosition ?? '50% 45%'};`}
+            />
+          </div>
+          <figcaption class="media-caption">
+            <span>Evening illuminated entrance</span>
+            <span>Walk-in reception</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-title {
+    margin-top: var(--space-4);
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+
+  .contact-directory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .contact-block {
+    padding-top: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .contact-block__label {
+    text-transform: uppercase;
+  }
+
+  .contact-address {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .contact-inline-btn {
+    margin-top: var(--space-2);
+  }
+
+  .phone-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .phone-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .phone-list__number {
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .phone-list__number:hover {
+    color: var(--color-accent-text);
+  }
+
+  .contact-email {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .hours-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+  }
+
+  .hours-list__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .wa-panel {
+    padding: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .topic-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-2);
+  }
+
+  .topic-list li {
+    padding-block: var(--space-4);
+  }
+
+  :global(.topic-link) {
+    width: 100%;
+    justify-content: space-between;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .contact-photos-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .contact-photos-grid {
+    display: grid;
+    gap: var(--grid-gap);
+  }
+
+  @media (min-width: 768px) {
+    .contact-photos-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .contact-photo-frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-border);
+  }
+</style>

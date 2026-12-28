@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { businessConfig } from '../config/business';
+import { buildTelHref } from '../utils/contact';
+
+const primaryPhone = businessConfig.contact.phones[0];
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description={`Privacy policy describing the static, privacy-first behavior of the ${businessConfig.legalName} website.`}
+  path="/privacy"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Privacy Policy', path: '/privacy' },
+  ]}
+>
+  <section class="page-header surface-canvas">
+    <div class="container-narrow">
+      <span class="eyebrow">Privacy</span>
+      <h1 class="page-title privacy-title">Privacy policy</h1>
+      <p class="lead-copy privacy-lead">
+        This website is a static informational site for {businessConfig.legalName}. It does not
+        collect personal information, create user accounts, or run advertising trackers.
+      </p>
+    </div>
+  </section>
+
+  <section class="section surface-white">
+    <div class="container-narrow privacy-body">
+      <div class="privacy-section rule-top">
+        <h2 class="subsection-title">1. Data we collect on this website</h2>
+        <p class="body-copy">
+          During its current phase, this website has no contact forms, no service-booking forms, no
+          login system, and no backend database. We do not set tracking cookies, run analytics
+          scripts, or collect personal details automatically when you browse these pages.
+        </p>
+      </div>
+
+      <div class="privacy-section rule-top">
+        <h2 class="subsection-title">2. Phone, WhatsApp, and map links</h2>
+        <p class="body-copy">
+          When you tap a telephone link, the website simply asks your device to open its calling
+          app. When you tap a WhatsApp enquiry link, it opens WhatsApp (<code>wa.me</code>) with a
+          drafted message. Nothing is submitted or stored by this website — you choose whether to
+          send the message inside WhatsApp, which operates under WhatsApp’s own privacy policy.
+          External map or direction links, when enabled, follow Google Maps’ terms and privacy
+          policy.
+        </p>
+      </div>
+
+      <div class="privacy-section rule-top">
+        <h2 class="subsection-title">3. Hosting &amp; technical logs</h2>
+        <p class="body-copy">
+          Static files for this site are delivered over HTTPS via Cloudflare’s static hosting
+          infrastructure. As with any website on the internet, the hosting provider processes
+          standard network metadata (such as IP address and browser request headers) briefly to
+          deliver pages securely and prevent abuse.
+        </p>
+      </div>
+
+      <div class="privacy-section rule-top">
+        <h2 class="subsection-title">4. Future online services</h2>
+        <p class="body-copy">
+          If online service booking or repair-status tracking is introduced in a future update
+          connected to Gnapika Desk, this privacy policy will be updated before launch to clearly
+          explain what customer details are requested, why they are needed, and how they are
+          protected.
+        </p>
+      </div>
+
+      <div class="privacy-section rule-top">
+        <h2 class="subsection-title">5. Contact</h2>
+        <p class="body-copy">
+          For questions about this policy or store enquiries, please reach{' '}
+          {businessConfig.legalName}, {businessConfig.address.locality},{' '}
+          {businessConfig.address.region}
+          {primaryPhone && (
+            <>
+              {' '}at{' '}
+              <a href={buildTelHref(primaryPhone.number)} class="privacy-link tabular">
+                {primaryPhone.display}
+              </a>
+            </>
+          )}
+          .
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy-title {
+    margin-top: var(--space-4);
+  }
+
+  .privacy-lead {
+    margin-top: var(--space-5);
+  }
+
+  .privacy-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .privacy-section {
+    padding-top: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .privacy-link {
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--color-accent);
+  }
+</style>

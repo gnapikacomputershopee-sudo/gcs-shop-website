@@ -1,0 +1,77 @@
+---
+import { buildTelHref, buildWhatsAppHref, enquiryMessages } from '../../utils/contact';
+
+const callHref = buildTelHref();
+const whatsappHref = buildWhatsAppHref(enquiryMessages.general);
+---
+
+{(callHref || whatsappHref) && (
+  <div class="mobile-contact-bar" role="region" aria-label="Quick contact actions">
+    {callHref && (
+      <a href={callHref} class="mobile-contact-bar__btn mobile-contact-bar__call">
+        Call store
+      </a>
+    )}
+    {whatsappHref && (
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mobile-contact-bar__btn mobile-contact-bar__wa"
+      >
+        WhatsApp enquiry
+      </a>
+    )}
+  </div>
+)}
+
+<style>
+  .mobile-contact-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background-color: var(--color-surface-dark);
+    border-top: 1px solid var(--color-border-on-dark-strong);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .mobile-contact-bar__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-ink-on-dark);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .mobile-contact-bar__call {
+    border-right: 1px solid var(--color-border-on-dark);
+  }
+
+  .mobile-contact-bar__wa {
+    background-color: var(--color-accent-hover);
+    color: var(--color-surface-white);
+  }
+
+  .mobile-contact-bar__call:hover {
+    background-color: var(--color-surface-dark-elevated);
+  }
+
+  .mobile-contact-bar__wa:hover {
+    background-color: var(--color-accent);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-contact-bar {
+      display: none;
+    }
+  }
+</style>

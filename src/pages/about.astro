@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryAction from '../components/common/EnquiryAction.astro';
+import VisitStoreBand from '../components/sections/VisitStoreBand.astro';
+import { businessConfig } from '../config/business';
+import { serviceGroups } from '../data/services';
+import { mediaAssets } from '../data/media';
+import { enquiryMessages } from '../utils/contact';
+
+const brandWall = mediaAssets['reception-counter'];
+const storeExterior = mediaAssets['store-exterior'];
+const workshopImg = mediaAssets['workshop-shelves'];
+---
+
+<BaseLayout
+  title="About Us"
+  description="Learn about Gnapika Computer Shopee in Vijayawada — our practical approach to computer sales, repairs, hardware upgrades, and direct counter support."
+  path="/about"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'About Us', path: '/about' },
+  ]}
+>
+  <!-- Page Header -->
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">About {businessConfig.shortName}</span>
+        <h1 class="page-title about-title animate-rise animate-rise-delay-1">
+          An independent computer store built around practical work.
+        </h1>
+      </div>
+      <p class="lead-copy animate-rise animate-rise-delay-2">
+        {businessConfig.legalName} provides computer sales, diagnostics, hardware repairs, and
+        everyday technology support directly from our physical store in{' '}
+        {businessConfig.address.locality}.
+      </p>
+    </div>
+  </section>
+
+  <!-- Hero Editorial Plate -->
+  <section class="section-compact surface-canvas">
+    <div class="container">
+      <figure class="about-hero-fig" data-reveal>
+        <div class="media-frame about-hero-frame">
+          <Image
+            src={brandWall.src}
+            alt={brandWall.alt}
+            widths={[640, 1024, 1360]}
+            sizes="100vw"
+            loading="eager"
+            fetchpriority="high"
+            style={`object-position: ${brandWall.objectPosition ?? '50% 45%'};`}
+          />
+        </div>
+        <figcaption class="media-caption">
+          <span>Reception &amp; display wall — {businessConfig.legalName}</span>
+          <span>{businessConfig.address.locality}, {businessConfig.address.region}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Philosophy / Approach -->
+  <section class="section surface-alt rule-top rule-bottom">
+    <div class="container about-philosophy" data-reveal>
+      <div class="about-philosophy__left">
+        <span class="tech-index">Philosophy</span>
+        <h2 class="section-title">Clear diagnosis before every decision.</h2>
+      </div>
+      <div class="about-philosophy__right">
+        <p class="body-copy">
+          Good hardware service starts with listening to how you use your machine — whether it is a
+          student laptop, an office billing computer, a home printer, or a retail CCTV setup. We
+          avoid pushing unnecessary replacements when a targeted repair or SSD/RAM upgrade solves
+          the problem reliably.
+        </p>
+        <p class="body-copy">
+          Because sales and servicing happen under the same roof, customers can compare machines,
+          understand upgrade paths, and return to the same counter when questions come up later.
+        </p>
+        <div class="action-row about-philosophy__cta">
+          <a href="/services" class="btn btn-primary">Explore our services</a>
+          <EnquiryAction
+            label="Speak on WhatsApp"
+            message={enquiryMessages.general}
+            variant="secondary"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Capabilities -->
+  <section class="section surface-canvas">
+    <div class="container">
+      <div class="about-cap-head" data-reveal>
+        <span class="eyebrow">Capabilities</span>
+        <h2 class="section-title">What we handle at the store.</h2>
+      </div>
+
+      <div class="about-cap-grid rule-top" data-reveal>
+        {serviceGroups.map((group, idx) => (
+          <div class="about-cap-row rule-bottom">
+            <span class="tech-index accent-mark">0{idx + 1}</span>
+            <h3 class="subsection-title">{group.label}</h3>
+            <p class="body-copy">{group.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Environment Spread (Dark Anchor) -->
+  <section class="section surface-dark">
+    <div class="container">
+      <div class="about-env-head" data-reveal>
+        <span class="eyebrow">Local identity</span>
+        <h2 class="section-title">A real storefront you can walk into.</h2>
+      </div>
+
+      <div class="about-env-grid" data-reveal>
+        <figure>
+          <div class="media-frame about-env-frame">
+            <Image
+              src={storeExterior.src}
+              alt={storeExterior.alt}
+              widths={[640, 960, 1200]}
+              sizes="(max-width: 900px) 100vw, 48vw"
+              loading="lazy"
+              style={`object-position: ${storeExterior.objectPosition ?? '50% 42%'};`}
+            />
+          </div>
+          <figcaption class="media-caption">
+            <span>Street-level storefront</span>
+            <span>{businessConfig.address.locality}</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <div class="media-frame about-env-frame">
+            <Image
+              src={workshopImg.src}
+              alt={workshopImg.alt}
+              widths={[640, 960, 1200]}
+              sizes="(max-width: 900px) 100vw, 48vw"
+              loading="lazy"
+              style={`object-position: ${workshopImg.objectPosition ?? '50% 45%'};`}
+            />
+          </div>
+          <figcaption class="media-caption">
+            <span>Workshop &amp; desktop bay</span>
+            <span>Servicing &amp; builds</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="section surface-canvas">
+    <div class="container">
+      <div class="about-values-grid" data-reveal>
+        {businessConfig.values.map((val) => (
+          <article class="about-value-item rule-top">
+            <span class="tech-index accent-mark">{val.index}</span>
+            <h3 class="item-title">{val.title}</h3>
+            <p class="body-small">{val.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <VisitStoreBand />
+</BaseLayout>
+
+<style>
+  .about-title {
+    margin-top: var(--space-4);
+  }
+
+  .about-hero-frame {
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-border);
+  }
+
+  .about-philosophy {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .about-philosophy {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(2.5rem, 5vw, 5.5rem);
+    }
+  }
+
+  .about-philosophy__left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .about-philosophy__right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .about-philosophy__cta {
+    margin-top: var(--space-2);
+  }
+
+  .about-cap-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-10);
+  }
+
+  .about-cap-row {
+    display: grid;
+    gap: var(--space-3) var(--space-8);
+    padding-block: var(--space-6);
+    align-items: baseline;
+  }
+
+  @media (min-width: 820px) {
+    .about-cap-row {
+      grid-template-columns: 56px minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .about-env-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-10);
+  }
+
+  .about-env-grid {
+    display: grid;
+    gap: var(--grid-gap);
+  }
+
+  @media (min-width: 768px) {
+    .about-env-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-env-frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-border-on-dark);
+  }
+
+  .about-values-grid {
+    display: grid;
+    gap: var(--space-8) var(--grid-gap);
+  }
+
+  @media (min-width: 680px) {
+    .about-values-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-value-item {
+    padding-top: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+</style>

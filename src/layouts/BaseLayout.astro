@@ -1,0 +1,210 @@
+---
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/500.css';
+import '@fontsource/manrope/600.css';
+import '@fontsource/manrope/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+
+import '../styles/tokens.css';
+import '../styles/typography.css';
+import '../styles/global.css';
+import '../styles/utilities.css';
+
+import SeoHead from '../components/seo/SeoHead.astro';
+import Header from '../components/navigation/Header.astro';
+import Footer from '../components/navigation/Footer.astro';
+import MobileContactBar from '../components/contact/MobileContactBar.astro';
+
+interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  ogImage?: string;
+}
+
+const { title, description, path = Astro.url.pathname, noindex, breadcrumbs, ogImage } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      path={path}
+      noindex={noindex}
+      breadcrumbs={breadcrumbs}
+      ogImage={ogImage}
+    />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Header currentPath={path} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileContactBar />
+
+    <script>
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        if (targets.length > 0) {
+          document.documentElement.classList.add('anim-ready');
+
+          const revealElement = (el: HTMLElement) => {
+            el.classList.add('is-visible');
+          };
+
+          const sweepViewport = () => {
+            const vh = window.innerHeight || 900;
+            for (const el of targets) {
+              if (el.classList.contains('is-visible')) continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.top < vh * 0.96) {
+                revealElement(el);
+              }
+            }
+          };
+
+          const observer = new IntersectionObserver(
+            (entries, obs) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  revealElement(entry.target as HTMLElement);
+                  obs.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.06, rootMargin: '0px 0px -36px 0px' },
+          );
+
+          targets.forEach((el) => observer.observe(el));
+
+          // Reveal elements already in view on load or after anchor jumps.
+          requestAnimationFrame(() => requestAnimationFrame(sweepViewport));
+          window.addEventListener('hashchange', () => setTimeout(sweepViewport, 120), {
+            passive: true,
+          });
+          // Safety net: reveal any element scrolled past during rapid scrolling.
+          let sweepTimer: number | undefined;
+          window.addEventListener(
+            'scroll',
+            () => {
+              clearTimeout(sweepTimer);
+              sweepTimer = window.setTimeout(() => {
+                const vh = window.innerHeight || 900;
+                for (const el of targets) {
+                  if (el.classList.contains('is-visible')) continue;
+                  const rect = el.getBoundingClientRect();
+                  if (rect.top < vh) revealElement(el);
+                }
+              }, 140);
+            },
+            { passive: true },
+          );
+        }
+
+        // Continuous GPU-composited scroll parallax & horizontal drift
+        const parallaxEls = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
+        const driftEls = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-x]'));
+
+        if (parallaxEls.length > 0 || driftEls.length > 0) {
+          let ticking = false;
+          const updateScrollMotion = () => {
+            const vh = window.innerHeight || 900;
+
+            for (const el of parallaxEls) {
+              const rect = el.getBoundingClientRect();
+              if (rect.bottom < -160 || rect.top > vh + 160) continue;
+              const speed = Number(el.dataset.parallaxSpeed ?? '28');
+              const progress = (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2);
+              const shift = Math.max(-speed, Math.min(speed, progress * speed));
+              el.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+            }
+
+            for (const el of driftEls) {
+              const rect = el.getBoundingClientRect();
+              if (rect.bottom < -160 || rect.top > vh + 160) continue;
+              const range = Number(el.dataset.scrollX ?? '36');
+              const progress = (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2);
+              const shiftX = Math.max(-range, Math.min(range, progress * range));
+              el.style.transform = `translate3d(${shiftX.toFixed(2)}px, 0, 0)`;
+            }
+
+            ticking = false;
+          };
+
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (!ticking) {
+                requestAnimationFrame(updateScrollMotion);
+                ticking = true;
+              }
+            },
+            { passive: true },
+          );
+          updateScrollMotion();
+        }
+
+        // Interactive CSS 3D perspective tilt + glare sheen (fine pointer desktop only)
+        const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (supportsHover) {
+          const tiltEls = Array.from(document.querySelectorAll<HTMLElement>('[data-tilt]'));
+          tiltEls.forEach((el) => {
+            const maxAngle = Number(el.dataset.tiltMax ?? '7');
+            let rafId = 0;
+
+            const onMove = (e: PointerEvent) => {
+              const rect = el.getBoundingClientRect();
+              const px = (e.clientX - rect.left) / rect.width;
+              const py = (e.clientY - rect.top) / rect.height;
+              const rotY = (px - 0.5) * (maxAngle * 2);
+              const rotX = (0.5 - py) * (maxAngle * 2);
+
+              cancelAnimationFrame(rafId);
+              rafId = requestAnimationFrame(() => {
+                el.classList.add('is-tilting');
+                el.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+                el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+                el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+              });
+            };
+
+            const onLeave = () => {
+              cancelAnimationFrame(rafId);
+              el.classList.remove('is-tilting');
+              el.style.transform = '';
+            };
+
+            el.addEventListener('pointermove', onMove, { passive: true });
+            el.addEventListener('pointerleave', onLeave);
+            el.addEventListener('pointercancel', onLeave);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  @media (max-width: 767px) {
+    body {
+      padding-bottom: 52px;
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The requested page could not be found on the Gnapika Computer Shopee website."
+  path="/404"
+  noindex={true}
+>
+  <section class="not-found surface-canvas">
+    <div class="container not-found__inner">
+      <span class="tech-index accent-mark">ERROR 404</span>
+      <h1 class="display-title not-found__title">Page not found.</h1>
+      <p class="lead-copy">
+        The link you followed may have moved or no longer exists. Use the shortcuts below to return
+        to our main pages.
+      </p>
+
+      <div class="action-row not-found__actions">
+        <a href="/" class="btn btn-primary">Return home</a>
+        <a href="/services" class="btn btn-secondary">Services</a>
+        <a href="/products" class="btn btn-secondary">Products</a>
+        <a href="/contact" class="btn btn-secondary">Contact</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(5rem, 4rem + 5vw, 9rem);
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .not-found__title {
+    margin-top: var(--space-1);
+  }
+
+  .not-found__actions {
+    margin-top: var(--space-3);
+  }
+</style>

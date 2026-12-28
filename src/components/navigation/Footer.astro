@@ -1,0 +1,316 @@
+---
+import BrandMark from '../common/BrandMark.astro';
+import { businessConfig, formatLocationLine } from '../../config/business';
+import {
+  buildMailtoHref,
+  buildTelHref,
+  buildWhatsAppHref,
+  enquiryMessages,
+  getGoogleMapsLink,
+} from '../../utils/contact';
+
+const currentYear = new Date().getFullYear();
+const mapsLink = getGoogleMapsLink();
+const whatsappHref = buildWhatsAppHref(enquiryMessages.general);
+const mailtoHref = buildMailtoHref('Enquiry from Gnapika website');
+const coords = businessConfig.contact.coordinates;
+
+const footerMapEmbedUrl = coords
+  ? `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${coords.latitude},${coords.longitude}!6i16`
+  : `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${encodeURIComponent(`${businessConfig.legalName}, ${formatLocationLine()}`)}!6i15`;
+---
+
+<footer class="site-footer surface-dark">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <BrandMark inverse />
+        <p class="site-footer__tagline">{businessConfig.tagline}</p>
+        {businessConfig.regionalName && (
+          <p class="site-footer__regional" lang="te">{businessConfig.regionalName}, విజయవాడ</p>
+        )}
+      </div>
+
+      <div class="site-footer__column">
+        <h2 class="site-footer__heading tech-index">Navigate</h2>
+        <ul class="site-footer__list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/products">Products &amp; solutions</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="/gallery">Gallery</a></li>
+          <li><a href="/about">About us</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__column">
+        <h2 class="site-footer__heading tech-index">Visit &amp; contact</h2>
+        <div class="site-footer__meta">
+          <p>{formatLocationLine()}</p>
+          {businessConfig.contact.phones.map((phone) => (
+            <p>
+              <a href={buildTelHref(phone.number)} class="site-footer__link tabular">
+                {phone.display}
+              </a>
+            </p>
+          ))}
+          {whatsappHref && (
+            <p>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="site-footer__link"
+              >
+                WhatsApp enquiry →
+              </a>
+            </p>
+          )}
+          {mailtoHref && (
+            <p>
+              <a href={mailtoHref} class="site-footer__link">
+                {businessConfig.contact.email}
+              </a>
+            </p>
+          )}
+          {mapsLink && (
+            <p>
+              <a
+                href={mapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="site-footer__link"
+              >
+                Get directions →
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <!-- Original Google Maps Live Embed inside Footer -->
+      <div class="site-footer__column site-footer__map-col">
+        <div class="footer-map-head">
+          <h2 class="site-footer__heading tech-index footer-map-head__title">Store map</h2>
+          {mapsLink && (
+            <a
+              href={mapsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tech-index footer-map-head__link"
+            >
+              Open ↗
+            </a>
+          )}
+        </div>
+        <div class="footer-map-frame">
+          <iframe
+            src={footerMapEmbedUrl}
+            title={`Google Maps preview for ${businessConfig.legalName}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    {businessConfig.hours.length > 0 && (
+      <div class="site-footer__hours-bar rule-top">
+        <span class="tech-index">Store hours</span>
+        <dl class="site-footer__hours">
+          {businessConfig.hours.map((entry) => (
+            <div class="site-footer__hour-row">
+              <dt>{entry.days}</dt>
+              <dd class="tabular">
+                {entry.closed ? 'Closed' : `${entry.opens} – ${entry.closes}`}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {businessConfig.weeklyHoliday && (
+          <span class="tech-index">Closed: {businessConfig.weeklyHoliday}</span>
+        )}
+      </div>
+    )}
+
+    <div class="site-footer__bottom rule-top">
+      <p class="site-footer__copy">
+        © {currentYear} {businessConfig.legalName}. Serving {businessConfig.address.locality},{' '}
+        {businessConfig.address.region}.
+      </p>
+      <div class="site-footer__legal">
+        <a href="/privacy">Privacy policy</a>
+        {businessConfig.socialLinks.map((social) => (
+          <a href={social.url} target="_blank" rel="noopener noreferrer">
+            {social.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: clamp(3.5rem, 3rem + 2.4vw, 5.5rem);
+    padding-bottom: var(--space-10);
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+
+  @media (min-width: 720px) {
+    .site-footer__top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .site-footer__top {
+      grid-template-columns: 1.15fr 0.72fr 1.05fr 1.25fr;
+      gap: var(--space-10);
+    }
+  }
+
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .site-footer__tagline {
+    color: var(--color-ink-on-dark-muted);
+    font-size: var(--text-sm);
+    max-width: 30ch;
+    line-height: var(--leading-relaxed);
+  }
+
+  .site-footer__regional {
+    color: var(--color-ink-on-dark-muted);
+    font-size: var(--text-sm);
+    letter-spacing: 0.01em;
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-4);
+    text-transform: uppercase;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .site-footer__list a,
+  .site-footer__link {
+    font-size: var(--text-sm);
+    color: var(--color-ink-on-dark);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-footer__list a:hover,
+  .site-footer__link:hover {
+    color: var(--color-accent-on-dark);
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .footer-map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .footer-map-head__title {
+    margin-bottom: 0;
+  }
+
+  .footer-map-head__link {
+    color: var(--color-accent-on-dark);
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .footer-map-head__link:hover {
+    opacity: 0.82;
+  }
+
+  .footer-map-frame {
+    position: relative;
+    width: 100%;
+    height: 196px;
+    border: 1px solid var(--color-border-on-dark-strong);
+    background-color: var(--color-surface-dark-elevated);
+    overflow: hidden;
+  }
+
+  .footer-map-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: contrast(1.04) saturate(0.92);
+  }
+
+  .site-footer__hours-bar {
+    padding-block: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .site-footer__hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__hour-row {
+    display: flex;
+    gap: var(--space-3);
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .site-footer__bottom {
+    padding-top: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  .site-footer__legal a:hover {
+    color: var(--color-ink-on-dark);
+  }
+
+  @media (min-width: 720px) {
+    .site-footer__bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>
