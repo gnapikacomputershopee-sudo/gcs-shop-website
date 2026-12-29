@@ -1,0 +1,445 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { activeServices } from '../data/services';
+import { businessConfig } from '../config/business';
+import { buildTelHref, buildWhatsAppHref, enquiryMessages } from '../utils/contact';
+
+const whatsappHref = buildWhatsAppHref(enquiryMessages.serviceGeneral);
+const callHref = buildTelHref();
+const serviceNames = Object.fromEntries(activeServices.map((s) => [s.id, s.name]));
+---
+
+<BaseLayout
+  title="Track Repair Status"
+  description={`Check the current status of your service request at ${businessConfig.legalName}, Vijayawada using your booking reference code and phone digits.`}
+  path="/track-service"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Track Repair', path: '/track-service' },
+  ]}
+>
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">Service status</span>
+        <h1 class="page-title track-title animate-rise animate-rise-delay-1">
+          Track your repair.
+        </h1>
+      </div>
+      <div class="track-aside animate-rise animate-rise-delay-2">
+        <p class="lead-copy">
+          Enter your booking code and the last 4 digits of the mobile number used when submitting
+          your request. Only sanitized progress details are shown publicly.
+        </p>
+        <p class="tech-index">
+          Need to submit a request? <a href="/book-service" class="track-inline-link">Book service →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-compact surface-white rule-top rule-bottom">
+    <div class="container track-layout">
+      <div class="track-panel">
+        <form id="track-form" class="track-form" novalidate>
+          <div class="track-fields">
+            <div class="field-group">
+              <label class="field-label" for="code">Reference code</label>
+              <input
+                id="code"
+                name="code"
+                type="text"
+                required
+                maxlength="16"
+                placeholder="GCS-26-A7K9"
+                class="field-input tabular track-code-input"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="phoneLast4">Last 4 digits of phone</label>
+              <input
+                id="phoneLast4"
+                name="phoneLast4"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                required
+                maxlength="4"
+                placeholder="1414"
+                class="field-input tabular"
+              />
+            </div>
+          </div>
+
+          <button type="submit" id="track-submit-btn" class="btn btn-primary">Check status</button>
+        </form>
+
+        <div id="track-feedback" class="track-feedback" role="status" aria-live="polite" hidden></div>
+
+        <article id="track-result" class="track-result" hidden data-services={JSON.stringify(serviceNames)}>
+          <div class="track-result__head rule-bottom">
+            <div>
+              <span class="tech-index">Reference</span>
+              <h2 id="res-code" class="subsection-title tabular"></h2>
+            </div>
+            <span id="res-status-badge" class="status-badge"></span>
+          </div>
+
+          <dl class="track-meta">
+            <div>
+              <dt class="tech-index">Service</dt>
+              <dd id="res-service"></dd>
+            </div>
+            <div>
+              <dt class="tech-index">Visit type</dt>
+              <dd id="res-type"></dd>
+            </div>
+            <div>
+              <dt class="tech-index">Device</dt>
+              <dd id="res-device">—</dd>
+            </div>
+            <div>
+              <dt class="tech-index">Last updated</dt>
+              <dd id="res-updated" class="tabular"></dd>
+            </div>
+          </dl>
+
+          <ol id="res-stepper" class="status-stepper" aria-label="Service progress stages"></ol>
+
+          <div id="res-note-wrap" class="track-note rule-top" hidden>
+            <span class="tech-index">Update from counter</span>
+            <p id="res-note" class="body-copy"></p>
+          </div>
+        </article>
+      </div>
+
+      <aside class="track-sidebar rule-top">
+        <span class="tech-index">Need help?</span>
+        <h2 class="item-title">Questions about your repair?</h2>
+        <p class="body-small">
+          Only status updates pushed from our Vijayawada counter appear here. Phone numbers,
+          addresses, and invoice totals are never exposed on this public page.
+        </p>
+        <div class="sidebar-actions">
+          {whatsappHref && (
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              WhatsApp counter
+            </a>
+          )}
+          {callHref && (
+            <a href={callHref} class="text-action">
+              <span>Call {businessConfig.contact.phones[0]?.display}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const STAGES = ['RECEIVED', 'CONFIRMED', 'DIAGNOSING', 'WAITING_PARTS', 'REPAIRING', 'READY', 'DELIVERED'];
+  const LABELS: Record<string, string> = {
+    RECEIVED: 'Received',
+    CONFIRMED: 'Confirmed',
+    DIAGNOSING: 'Diagnosing',
+    WAITING_PARTS: 'Waiting for parts',
+    REPAIRING: 'Repairing',
+    READY: 'Ready for pickup',
+    DELIVERED: 'Delivered',
+    CANCELLED: 'Cancelled',
+  };
+
+  const form = document.getElementById('track-form') as HTMLFormElement | null;
+  const codeInput = document.getElementById('code') as HTMLInputElement | null;
+  const phoneInput = document.getElementById('phoneLast4') as HTMLInputElement | null;
+  const submitBtn = document.getElementById('track-submit-btn') as HTMLButtonElement | null;
+  const feedback = document.getElementById('track-feedback') as HTMLElement | null;
+  const resultEl = document.getElementById('track-result') as HTMLElement | null;
+  const stepperEl = document.getElementById('res-stepper') as HTMLElement | null;
+
+  const serviceNames: Record<string, string> = JSON.parse(resultEl?.dataset.services || '{}');
+
+  function showError(msg: string) {
+    if (!feedback) return;
+    feedback.textContent = msg;
+    feedback.hidden = false;
+    if (resultEl) resultEl.hidden = true;
+  }
+
+  async function lookup(code: string, phoneLast4: string) {
+    if (feedback) feedback.hidden = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking...';
+    }
+    try {
+      const url = `/api/v1/service-status?code=${encodeURIComponent(code)}&phoneLast4=${encodeURIComponent(phoneLast4)}`;
+      const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.error || 'Could not find a matching booking.');
+        return;
+      }
+
+      const status = String(data.status || 'RECEIVED');
+      document.getElementById('res-code')!.textContent = data.requestCode || code;
+      document.getElementById('res-status-badge')!.textContent = LABELS[status] || status;
+      document.getElementById('res-service')!.textContent = serviceNames[data.serviceId] || data.serviceId;
+      document.getElementById('res-type')!.textContent = data.serviceType === 'home' ? 'Home / on-site visit' : 'Store drop-off';
+      document.getElementById('res-device')!.textContent = data.deviceBrandModel || '—';
+      document.getElementById('res-updated')!.textContent = data.updatedAt
+        ? new Date(data.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+        : '—';
+
+      if (stepperEl) {
+        stepperEl.innerHTML = '';
+        const currentIdx = STAGES.indexOf(status);
+        for (let i = 0; i < STAGES.length; i++) {
+          const st = STAGES[i];
+          const li = document.createElement('li');
+          li.className = 'stage-item';
+          if (currentIdx >= 0 && i < currentIdx) li.classList.add('is-done');
+          if (i === currentIdx) li.classList.add('is-active');
+          li.textContent = LABELS[st];
+          stepperEl.appendChild(li);
+        }
+      }
+
+      const noteWrap = document.getElementById('res-note-wrap') as HTMLElement;
+      const noteEl = document.getElementById('res-note') as HTMLElement;
+      if (data.publicNote) {
+        noteEl.textContent = data.publicNote;
+        noteWrap.hidden = false;
+      } else {
+        noteWrap.hidden = true;
+      }
+
+      if (resultEl) resultEl.hidden = false;
+    } catch {
+      showError('Connection error. Please try again or call our store directly.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Check status';
+      }
+    }
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const code = (codeInput?.value || '').trim().toUpperCase();
+    const last4 = (phoneInput?.value || '').replace(/\D/g, '').slice(0, 4);
+    void lookup(code, last4);
+  });
+
+  // Auto-load when linked directly from /book-service confirmation screen.
+  const params = new URLSearchParams(window.location.search);
+  const qCode = params.get('code')?.trim().toUpperCase();
+  const qLast4 = params.get('phoneLast4')?.replace(/\D/g, '').slice(0, 4);
+  if (qCode && codeInput) codeInput.value = qCode;
+  if (qLast4 && phoneInput) phoneInput.value = qLast4;
+  if (qCode && qLast4 && qLast4.length === 4) {
+    void lookup(qCode, qLast4);
+  }
+</script>
+
+<style>
+  .track-title {
+    margin-top: var(--space-4);
+  }
+
+  .track-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .track-inline-link {
+    color: var(--color-ink);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--color-accent);
+  }
+
+  .track-layout {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 920px) {
+    .track-layout {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    }
+  }
+
+  .track-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .track-fields {
+    width: 100%;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 600px) {
+    .track-fields {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+  }
+
+  .field-input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    border-color: var(--color-ink);
+  }
+
+  .track-code-input {
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .track-feedback {
+    margin-top: var(--space-5);
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--color-accent);
+    background-color: var(--color-canvas);
+    font-size: var(--text-sm);
+    color: var(--color-accent-text);
+  }
+
+  .track-result {
+    margin-top: var(--space-6);
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .track-result__head {
+    padding-bottom: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .status-badge {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    padding: 0.35rem 0.65rem;
+    background-color: var(--color-ink);
+    color: var(--color-surface-white);
+  }
+
+  .track-meta {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  @media (min-width: 600px) {
+    .track-meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .track-meta dd {
+    margin: 0.2rem 0 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .status-stepper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .stage-item {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    background-color: var(--color-surface-white);
+  }
+
+  .stage-item.is-done {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .stage-item.is-active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-surface-white);
+    font-weight: 600;
+  }
+
+  .track-note {
+    padding-top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .track-sidebar {
+    padding-top: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

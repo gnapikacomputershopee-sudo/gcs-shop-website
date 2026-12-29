@@ -1,8 +1,17 @@
 {
   "name": "gcs-shop-website",
   "compatibility_date": "2026-12-28",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gnapika-bookings",
+      "database_id": "4757f950-efb4-4001-988c-962702e36291"
+    }
+  ]
 }

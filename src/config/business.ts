@@ -56,7 +56,7 @@ export const businessConfig: BusinessConfig = {
     ],
     // Defaults to primary number printed on storefront; clear or change if different.
     whatsappNumber: '+919493471414',
-    email: undefined,
+    email: 'gnapikacomputershopee@gmail.com',
     googleMapsUrl: 'https://maps.app.goo.gl/wKUfEancfUFKaDeM9',
     directionsUrl: 'https://maps.app.goo.gl/wKUfEancfUFKaDeM9',
     // Exact pin resolved from https://maps.app.goo.gl/wKUfEancfUFKaDeM9 (!3d16.5051892!4d80.6317594)
@@ -66,9 +66,11 @@ export const businessConfig: BusinessConfig = {
     },
   },
 
-  // Populate verified store timings (e.g. Mon–Sat 10:00–20:30) before public launch.
-  hours: [],
-  weeklyHoliday: undefined,
+  hours: [
+    { days: 'Monday–Saturday', opens: '10:00', closes: '21:00' },
+    { days: 'Sunday', opens: '', closes: '', closed: true },
+  ],
+  weeklyHoliday: 'Sunday',
   socialLinks: [],
 
   // Brands visibly present on Gnapika Computer Shopee storefront signage & interior displays.

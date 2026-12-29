@@ -1,0 +1,536 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { activeServices } from '../data/services';
+import { businessConfig } from '../config/business';
+import { buildTelHref, buildWhatsAppHref, enquiryMessages } from '../utils/contact';
+
+const whatsappHref = buildWhatsAppHref(enquiryMessages.serviceGeneral);
+const callHref = buildTelHref();
+const bookableServices = activeServices.filter((s) => s.integration.supportsOnlineBooking);
+---
+
+<BaseLayout
+  title="Book Service"
+  description={`Request a laptop repair, desktop service, hardware upgrade, CCTV visit, or interactive panel setup at ${businessConfig.legalName}, Vijayawada.`}
+  path="/book-service"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Book Service', path: '/book-service' },
+  ]}
+>
+  <section class="page-header surface-canvas">
+    <div class="container page-header__grid">
+      <div>
+        <span class="eyebrow animate-rise">Online service request</span>
+        <h1 class="page-title book-title animate-rise animate-rise-delay-1">
+          Book a service visit.
+        </h1>
+      </div>
+      <div class="book-aside animate-rise animate-rise-delay-2">
+        <p class="lead-copy">
+          Submit your device issue to receive a reference code for status tracking. Requests sync
+          directly to our Vijayawada service counter — no account required.
+        </p>
+        <p class="tech-index">
+          Already booked? <a href="/track-service" class="book-inline-link">Track repair status →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-compact surface-white rule-top rule-bottom">
+    <div class="container book-layout">
+      <form id="book-service-form" class="book-form" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="serviceId">Service required</label>
+          <select id="serviceId" name="serviceId" required class="field-input">
+            {bookableServices.map((service) => (
+              <option value={service.id} data-slug={service.slug}>
+                {service.code} — {service.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <fieldset class="field-group">
+          <legend class="field-label">Visit type</legend>
+          <div class="radio-row">
+            <label class="radio-tile">
+              <input type="radio" name="serviceType" value="store" checked />
+              <span>
+                <strong>Store drop-off</strong>
+                <small>Bring the device to our MG Road counter</small>
+              </span>
+            </label>
+            <label class="radio-tile">
+              <input type="radio" name="serviceType" value="home" />
+              <span>
+                <strong>Home / office visit</strong>
+                <small>Available for CCTV, Wi-Fi, printers &amp; panels</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="customerName">Your name</label>
+            <input
+              id="customerName"
+              name="customerName"
+              type="text"
+              required
+              minlength="2"
+              maxlength="100"
+              autocomplete="name"
+              placeholder="Full name"
+              class="field-input"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="phone">Mobile number</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              maxlength="18"
+              autocomplete="tel"
+              placeholder="10-digit mobile number"
+              class="field-input tabular"
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="deviceBrandModel">Device brand / model <span class="opt">(optional)</span></label>
+            <input
+              id="deviceBrandModel"
+              name="deviceBrandModel"
+              type="text"
+              maxlength="140"
+              placeholder="e.g. HP Pavilion 15, Dell OptiPlex, Epson L3210"
+              class="field-input"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="preferredDate">Preferred date <span class="opt">(optional)</span></label>
+            <input
+              id="preferredDate"
+              name="preferredDate"
+              type="date"
+              class="field-input tabular"
+            />
+          </div>
+        </div>
+
+        <div id="address-group" class="field-group" hidden>
+          <label class="field-label" for="address">Visit address (Vijayawada)</label>
+          <textarea
+            id="address"
+            name="address"
+            rows="2"
+            maxlength="300"
+            placeholder="Door number, street, landmark, area"
+            class="field-input field-textarea"
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="issueSummary">Describe the issue or requirement</label>
+          <textarea
+            id="issueSummary"
+            name="issueSummary"
+            required
+            minlength="5"
+            maxlength="800"
+            rows="4"
+            placeholder="e.g. Laptop not charging, slow boot needing SSD upgrade, or 75-inch interactive panel installation enquiry."
+            class="field-input field-textarea"
+          ></textarea>
+        </div>
+
+        <div class="book-submit-row">
+          <button type="submit" id="book-submit-btn" class="btn btn-primary">
+            Submit service request
+          </button>
+          <p class="body-small">
+            Details are stored solely to coordinate your service request and status lookup.
+            See our <a href="/privacy" class="book-inline-link">privacy policy</a>.
+          </p>
+        </div>
+
+        <div id="book-feedback" class="book-feedback" role="status" aria-live="polite" hidden></div>
+      </form>
+
+      <div id="book-success" class="book-success" hidden>
+        <span class="tech-index accent-mark">Request recorded</span>
+        <h2 class="subsection-title">Your booking reference code</h2>
+        <p id="book-ref-code" class="ref-code tabular"></p>
+        <p class="body-copy">
+          Keep this code and the last 4 digits of your phone number to check progress anytime on
+          our repair status page. Our counter will confirm timing and estimate after inspection.
+        </p>
+        <div class="action-row">
+          <a id="book-track-link" href="/track-service" class="btn btn-primary">Track this request</a>
+          <button type="button" id="book-another-btn" class="btn btn-secondary">Submit another</button>
+        </div>
+      </div>
+
+      <aside class="book-sidebar">
+        <div class="sidebar-block rule-top">
+          <span class="tech-index">Faster response</span>
+          <h2 class="item-title">Prefer calling or WhatsApp?</h2>
+          <p class="body-small">
+            For urgent repairs, exact part stock checks, or live price quotes, reach our MG Road
+            desk directly.
+          </p>
+          <div class="sidebar-actions">
+            {whatsappHref && (
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                WhatsApp counter
+              </a>
+            )}
+            {callHref && (
+              <a href={callHref} class="text-action">
+                <span>Call {businessConfig.contact.phones[0]?.display}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div class="sidebar-block rule-top">
+          <span class="tech-index">How tracking works</span>
+          <ol class="steps-list">
+            <li>Submit this form to get a unique code like <code>GCS-26-A7K9</code>.</li>
+            <li>Our service desk receives it automatically inside Gnapika Desk.</li>
+            <li>Check status anytime using your code + last 4 digits of your mobile number.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('book-service-form') as HTMLFormElement | null;
+  const serviceSelect = document.getElementById('serviceId') as HTMLSelectElement | null;
+  const addressGroup = document.getElementById('address-group') as HTMLElement | null;
+  const addressInput = document.getElementById('address') as HTMLTextAreaElement | null;
+  const feedback = document.getElementById('book-feedback') as HTMLElement | null;
+  const submitBtn = document.getElementById('book-submit-btn') as HTMLButtonElement | null;
+  const successBox = document.getElementById('book-success') as HTMLElement | null;
+  const refCodeEl = document.getElementById('book-ref-code') as HTMLElement | null;
+  const trackLink = document.getElementById('book-track-link') as HTMLAnchorElement | null;
+  const anotherBtn = document.getElementById('book-another-btn') as HTMLButtonElement | null;
+
+  // Pre-select service when opened via /book-service?service=<slug> or ?serviceId=<id>.
+  const params = new URLSearchParams(window.location.search);
+  const querySlug = params.get('service');
+  const queryId = params.get('serviceId');
+  if (serviceSelect && (querySlug || queryId)) {
+    for (const opt of Array.from(serviceSelect.options)) {
+      if ((queryId && opt.value === queryId) || (querySlug && opt.dataset.slug === querySlug)) {
+        opt.selected = true;
+        break;
+      }
+    }
+  }
+
+  let idempotencyKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+
+  function syncVisitType() {
+    if (!form || !addressGroup || !addressInput) return;
+    const selected = (form.querySelector('input[name="serviceType"]:checked') as HTMLInputElement | null)?.value;
+    const isHome = selected === 'home';
+    addressGroup.hidden = !isHome;
+    addressInput.required = isHome;
+  }
+
+  form?.querySelectorAll('input[name="serviceType"]').forEach((el) => {
+    el.addEventListener('change', syncVisitType);
+  });
+  syncVisitType();
+
+  function showMessage(text: string, isError = true) {
+    if (!feedback) return;
+    feedback.textContent = text;
+    feedback.classList.toggle('book-feedback--error', isError);
+    feedback.hidden = false;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !submitBtn) return;
+    if (!form.reportValidity()) return;
+
+    if (feedback) feedback.hidden = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const fd = new FormData(form);
+    const payload = {
+      serviceId: String(fd.get('serviceId') || ''),
+      serviceType: String(fd.get('serviceType') || 'store'),
+      customerName: String(fd.get('customerName') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      deviceBrandModel: String(fd.get('deviceBrandModel') || '').trim(),
+      preferredDate: String(fd.get('preferredDate') || '').trim(),
+      address: String(fd.get('address') || '').trim(),
+      issueSummary: String(fd.get('issueSummary') || '').trim(),
+      idempotencyKey,
+    };
+
+    try {
+      const res = await fetch('/api/v1/service-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showMessage(data.error || 'Could not submit request right now. Please message us on WhatsApp.');
+        return;
+      }
+      const code = data.requestCode || '';
+      const last4 = payload.phone.replace(/\D/g, '').slice(-4);
+      if (refCodeEl) refCodeEl.textContent = code;
+      if (trackLink) {
+        trackLink.href = `/track-service?code=${encodeURIComponent(code)}&phoneLast4=${encodeURIComponent(last4)}`;
+      }
+      form.hidden = true;
+      if (successBox) successBox.hidden = false;
+      idempotencyKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    } catch {
+      showMessage('Connection error. Please check your internet or contact us on WhatsApp.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit service request';
+    }
+  });
+
+  anotherBtn?.addEventListener('click', () => {
+    form?.reset();
+    syncVisitType();
+    if (successBox) successBox.hidden = true;
+    if (form) form.hidden = false;
+    if (feedback) feedback.hidden = true;
+  });
+</script>
+
+<style>
+  .book-title {
+    margin-top: var(--space-4);
+  }
+
+  .book-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .book-inline-link {
+    color: var(--color-ink);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--color-accent);
+  }
+
+  .book-layout {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .book-layout {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    }
+  }
+
+  .book-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .field-row {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 640px) {
+    .field-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .opt {
+    color: var(--color-muted);
+    text-transform: none;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .field-input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    border-color: var(--color-ink);
+  }
+
+  .field-textarea {
+    resize: vertical;
+  }
+
+  .radio-row {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .radio-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .radio-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .radio-tile:has(input:checked) {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-white);
+  }
+
+  .radio-tile input {
+    margin-top: 0.25rem;
+    accent-color: var(--color-accent);
+  }
+
+  .radio-tile span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: var(--text-sm);
+  }
+
+  .radio-tile small {
+    font-size: var(--text-xs);
+    color: var(--color-ink-secondary);
+  }
+
+  .book-submit-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  .book-feedback {
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--color-ink);
+    background-color: var(--color-canvas);
+    font-size: var(--text-sm);
+  }
+
+  .book-feedback--error {
+    border-left-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .book-success {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .ref-code {
+    font-family: var(--font-mono);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-accent);
+    background-color: var(--color-surface-white);
+  }
+
+  .book-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .sidebar-block {
+    padding-top: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    padding-left: 1.2rem;
+    list-style: decimal;
+  }
+
+  .steps-list code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-ink);
+  }
+</style>

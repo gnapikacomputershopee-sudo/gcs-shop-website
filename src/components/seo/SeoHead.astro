@@ -76,7 +76,10 @@ const localBusinessSchema: Record<string, unknown> = {
           .filter((h) => !h.closed)
           .map((h) => ({
             '@type': 'OpeningHoursSpecification',
-            dayOfWeek: h.days,
+            dayOfWeek:
+              h.days === 'Monday–Saturday'
+                ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+                : h.days,
             opens: h.opens,
             closes: h.closes,
           })),

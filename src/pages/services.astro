@@ -116,10 +116,15 @@ const callHref = buildTelHref();
                       )}
 
                       <div class="action-row service-entry__actions">
+                        {service.integration.supportsOnlineBooking && (
+                          <a href={`/book-service?service=${service.slug}`} class="btn btn-primary">
+                            Book online
+                          </a>
+                        )}
                         <EnquiryAction
                           label="Enquire on WhatsApp"
                           message={service.whatsappMessage}
-                          variant="primary"
+                          variant={service.integration.supportsOnlineBooking ? 'secondary' : 'primary'}
                           serviceId={service.id}
                         />
                         {callHref && (
@@ -127,7 +132,7 @@ const callHref = buildTelHref();
                             label="Call store"
                             message={enquiryMessages.serviceGeneral}
                             channel="call"
-                            variant="secondary"
+                            variant="text"
                             serviceId={service.id}
                           />
                         )}

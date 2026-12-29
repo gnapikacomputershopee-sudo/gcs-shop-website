@@ -20,8 +20,9 @@ const primaryPhone = businessConfig.contact.phones[0];
       <span class="eyebrow">Privacy</span>
       <h1 class="page-title privacy-title">Privacy policy</h1>
       <p class="lead-copy privacy-lead">
-        This website is a static informational site for {businessConfig.legalName}. It does not
-        collect personal information, create user accounts, or run advertising trackers.
+        This website is primarily static and privacy-first for {businessConfig.legalName}. Browsing
+        requires no account, cookies, or trackers. Only voluntary service requests submitted on{' '}
+        <code>/book-service</code> are stored so our team can respond and update repair status.
       </p>
     </div>
   </section>
@@ -31,9 +32,13 @@ const primaryPhone = businessConfig.contact.phones[0];
       <div class="privacy-section rule-top">
         <h2 class="subsection-title">1. Data we collect on this website</h2>
         <p class="body-copy">
-          During its current phase, this website has no contact forms, no service-booking forms, no
-          login system, and no backend database. We do not set tracking cookies, run analytics
-          scripts, or collect personal details automatically when you browse these pages.
+          We do not set tracking cookies, run analytics scripts, or require customer logins. When
+          you voluntarily submit a request on <code>/book-service</code>, we store only what is
+          needed to service your request: your name, mobile number, selected service, device
+          brand/model (optional), preferred date (optional), visit address (only for home/on-site
+          visits), and issue description. On <code>/track-service</code>, public status lookups
+          require both your reference code and the last 4 digits of your phone number and never
+          display your full phone number, address, or billing totals.
         </p>
       </div>
 
@@ -44,28 +49,27 @@ const primaryPhone = businessConfig.contact.phones[0];
           app. When you tap a WhatsApp enquiry link, it opens WhatsApp (<code>wa.me</code>) with a
           drafted message. Nothing is submitted or stored by this website — you choose whether to
           send the message inside WhatsApp, which operates under WhatsApp’s own privacy policy.
-          External map or direction links, when enabled, follow Google Maps’ terms and privacy
-          policy.
+          External map or direction links follow Google Maps’ terms and privacy policy.
         </p>
       </div>
 
       <div class="privacy-section rule-top">
-        <h2 class="subsection-title">3. Hosting &amp; technical logs</h2>
+        <h2 class="subsection-title">3. Hosting, D1 queue &amp; rate limiting</h2>
         <p class="body-copy">
-          Static files for this site are delivered over HTTPS via Cloudflare’s static hosting
-          infrastructure. As with any website on the internet, the hosting provider processes
-          standard network metadata (such as IP address and browser request headers) briefly to
-          deliver pages securely and prevent abuse.
+          Pages and API endpoints are delivered over HTTPS via Cloudflare Workers and Cloudflare D1.
+          To prevent spam on <code>/book-service</code> without third-party trackers, a one-way
+          SHA-256 hash of your network IP address and current hour is stored temporarily for rate
+          limiting.
         </p>
       </div>
 
       <div class="privacy-section rule-top">
-        <h2 class="subsection-title">4. Future online services</h2>
+        <h2 class="subsection-title">4. Gnapika Desk synchronization</h2>
         <p class="body-copy">
-          If online service booking or repair-status tracking is introduced in a future update
-          connected to Gnapika Desk, this privacy policy will be updated before launch to clearly
-          explain what customer details are requested, why they are needed, and how they are
-          protected.
+          Service requests submitted online are pulled securely by our store’s Gnapika Desk system
+          over authenticated HTTPS so technicians can manage your job and post sanitized status
+          updates back to <code>/track-service</code>. Core billing records and attachments are
+          kept privately inside Gnapika Desk (PostgreSQL and private Cloudflare R2 storage).
         </p>
       </div>
 
